@@ -11,7 +11,7 @@ return ask(acc.join(","),!!(o&&o.multiple)).then(function(fs){return fs.map(func
 })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>GREEN HOP GRAND ULTIMATE v6 — 36 STAGES + ∞ ENDLESS</title>
+<title>GREEN HOP GRAND ULTIMATE v8 — 36 STAGES + ∞ ENDLESS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -1432,7 +1432,8 @@ body.calm-gauge #airFill,body.calm-gauge #dashFill,body.calm-gauge #comboFill,bo
           <button class="btn-main" id="startBtn">スタート</button>
           <button class="btn-sub" id="rushBtn">👑 ボスラッシュ</button>
           <button class="btn-sub" id="taBtn">⏱ タイムアタック</button>
-          <button class="btn-sub" id="skinBtn">🎨 見た目</button>
+          <button class="btn-sub" id="skinBtn">🛒 ショップ</button>
+          <button class="btn-sub" id="dailyBtn">📅 今日のキャンペーン</button>
           <button class="btn-sub" id="openSettingsBtn">⚙ 設定</button>
           <button class="btn-sub" id="openAchieveBtn">🏅 実績</button>
           <button class="btn-sub" id="openChangelogBtn">📝 更新履歴</button>
@@ -1899,7 +1900,24 @@ body.calm-gauge #airFill,body.calm-gauge #dashFill,body.calm-gauge #comboFill,bo
         <h1 style="font-size:clamp(22px,3.4vw,34px);">📝 更新履歴</h1>
         <div class="cl-list">
           <div class="cl-card latest">
-            <div class="cl-head"><span class="cl-ver">v6</span><span class="cl-badge">NEW</span></div>
+            <div class="cl-head"><span class="cl-ver">v8</span><span class="cl-badge">NEW</span></div>
+            <ul>
+              <li><span class="cl-tag add">追加</span>「📅 今日のキャンペーン」：毎日内容が変わるデイリー要素（日付で決まるので全員同じ内容）</li>
+              <li><span class="cl-tag add">追加</span>日替わりボーナス4種（コイン2倍／ボス討伐祭／クリア祭／コンボ祭）</li>
+              <li><span class="cl-tag add">追加</span>日替わりチャレンジ3つ（達成でコイン獲得）</li>
+              <li><span class="cl-tag add">追加</span>ログインボーナス（連続日数で増え、7日目は+150コイン）</li>
+            </ul>
+          </div>
+          <div class="cl-card">
+            <div class="cl-head"><span class="cl-ver">v7</span></div>
+            <ul>
+              <li><span class="cl-tag add">追加</span>コインショップ：コインを貯めて見た目（21種）を購入。これまでの累計コインが初期所持金になります。ステージクリアで+10、ボス撃破で+30のボーナス</li>
+              <li><span class="cl-tag add">追加</span>軌跡エフェクト7種（リーフ・バブル・レインボー・スター・ファイア・ハート・ゴールド）</li>
+              <li><span class="cl-tag add">変更</span>タイトルの「🎨 見た目」を「🛒 ショップ」に変更</li>
+            </ul>
+          </div>
+          <div class="cl-card">
+            <div class="cl-head"><span class="cl-ver">v6</span></div>
             <ul>
               <li><span class="cl-tag fix">修正</span>極彩大魔王が「避ける」状態のまま固まり、ずっと避け続けて踏めなかった不具合を修正（混沌の合成王の極彩形態も同様）</li>
               <li><span class="cl-tag add">追加</span>全ボス共通の追加技（予兆つき）：流星群・光柱ウェーブ・追尾オーブ・扇状弾・二連衝撃波・狙い撃ち柱・触手の波・全方位リング（フェーズ2〜）。フェーズが進むほど頻度UP</li>
@@ -5599,7 +5617,8 @@ function stageClear() {
   stats.clears++;
   const perfect = collected >= totalCoins && totalCoins > 0;
   if (perfect) stats.perfectClears++;
-  if (world.meta.kind !== "normal") stats.bossKills++;
+  if (world.meta.kind !== "normal") { stats.bossKills++; earnCoins(30*dailyMul("boss")); }
+  earnCoins(10*dailyMul("clear"));
   const hadAll = allStagesCleared();
   recordClear(world.idx, diff.id, elapsed, collected, totalCoins, deaths);
 
@@ -8958,13 +8977,13 @@ function updateCoins() {
       s.taken = true;
       collected++;
       coinBank++;
-      stats.coins++;
+      stats.coins++; earnCoins(1*dailyMul("coin"));
       burst(s.x, s.y, "#ffe477", 10, .55);
       sfxCoin(collected);
       combo++; comboT = 2.2;
       if (mode === "ta") taT += 1;
       if (combo % 10 === 0) {
-        showToast("🌈 コンボ " + combo + "！", 1.2); popText("COMBO x" + combo + "!"); rainbowBurst(player.x+17, player.y, 36); screenFlash = Math.max(screenFlash, S.popFx ? .25*G.flash() : 0);
+        showToast("🌈 コンボ " + combo + "！", 1.2); popText("COMBO x" + combo + "!"); dailyComboBonus(); rainbowBurst(player.x+17, player.y, 36); screenFlash = Math.max(screenFlash, S.popFx ? .25*G.flash() : 0);
         burst(player.x + 17, player.y, "#ff9ad0", 24, 1.1);
         tone(900 + combo*8, .12, "triangle", .04);
         if (combo % 30 === 0) starT = Math.max(starT, 5);
@@ -11798,6 +11817,109 @@ function drawGhost() {
 }
 
 /* ===== プレイヤーの見た目（スキン） ===== */
+
+/* ===== v7: コインショップ（見た目・軌跡エフェクト） ===== */
+const SHOP_KEY = "greenhop_shop_v1";
+const TRAILS = [
+  {id:"none",name:"なし",price:0,icon:"－"},{id:"leaf",name:"リーフ",price:200,icon:"🍃"},
+  {id:"bubble",name:"バブル",price:300,icon:"🫧"},{id:"rainbow",name:"レインボー",price:350,icon:"🌈"},
+  {id:"star",name:"スター",price:350,icon:"⭐"},{id:"fire",name:"ファイア",price:450,icon:"🔥"},
+  {id:"heart",name:"ハート",price:450,icon:"💗"},{id:"coin",name:"ゴールド",price:600,icon:"🪙"}
+];
+const skinPrice = (i) => i === 0 ? 0 : Math.round((100 + i*45)/10)*10;
+let shop = { wallet:0, skins:{0:1}, trails:{none:1}, trail:"none" };
+function shopSave(){ try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch(e){} }
+function loadShop(){
+  let fresh = true;
+  try { const r = localStorage.getItem(SHOP_KEY); if (r) { Object.assign(shop, JSON.parse(r)); fresh = false; } } catch(e){}
+  if (fresh) shop.wallet = stats.coins || 0;          // これまで集めたコインを初期所持金に
+  shop.skins = shop.skins || {0:1}; shop.trails = shop.trails || {none:1};
+  shop.skins[0] = 1; shop.skins[skinIdx] = 1; shop.trails.none = 1;
+  shopSave();
+}
+function earnCoins(n){ shop.wallet += n; shopSave(); }
+const trailFxArr = []; let _trLast = 0, _trSpawn = 0;
+function drawTrailFx(){
+  const id = shop.trail; if (!player) return;
+  const now = performance.now(), dt = Math.min(.05, Math.max(0,(now-_trLast)/1000)); _trLast = now;
+  if (id !== "none" && (Math.abs(player.vx) > 30 || Math.abs(player.vy) > 60) && now - _trSpawn > 30) {
+    _trSpawn = now;
+    trailFxArr.push({ x:player.x+17+(Math.random()-.5)*10, y:player.y+30+(Math.random()-.5)*14,
+      vx:-player.facing*20+(Math.random()-.5)*30, vy:(Math.random()-.5)*30-(id==="fire"||id==="bubble"?40:0),
+      t:0, l:.55+Math.random()*.3, h:(now/4)%360, s:3+Math.random()*4 });
+  }
+  for (let i = trailFxArr.length-1; i >= 0; i--) {
+    const q = trailFxArr[i]; q.t += dt; q.x += q.vx*dt; q.y += q.vy*dt;
+    if (q.t >= q.l) { trailFxArr.splice(i,1); continue; }
+    const k = 1 - q.t/q.l; ctx.save(); ctx.globalAlpha = k;
+    if (id === "rainbow") { ctx.fillStyle = "hsl("+q.h+",95%,60%)"; ctx.beginPath(); ctx.arc(q.x,q.y,q.s*k+1,0,7); ctx.fill(); }
+    else if (id === "fire") { ctx.fillStyle = "hsl("+(10+k*45)+",100%,55%)"; ctx.beginPath(); ctx.arc(q.x,q.y,q.s*k+1,0,7); ctx.fill(); }
+    else if (id === "bubble") { ctx.strokeStyle = "#9fe0ff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q.x,q.y,q.s+1,0,7); ctx.stroke(); }
+    else if (id === "coin") { ctx.fillStyle = "#ffd23c"; ctx.strokeStyle = "#c98e10"; ctx.beginPath(); ctx.arc(q.x,q.y,q.s*.9+1,0,7); ctx.fill(); ctx.stroke(); }
+    else if (id === "leaf") { ctx.fillStyle = "#7ed957"; ctx.beginPath(); ctx.ellipse(q.x,q.y,q.s+1,q.s*.5+.5,q.t*6,0,7); ctx.fill(); }
+    else { ctx.font = (q.s*3+6)+"px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = id==="heart"?"#ff5a9a":"#ffd93a"; ctx.fillText(id==="heart"?"♥":"★", q.x, q.y); }
+    ctx.restore();
+  }
+}
+
+
+/* ===== v8: 今日のキャンペーン（日替わりボーナス／チャレンジ／ログインボーナス） ===== */
+const DAILY_KEY = "greenhop_daily_v1";
+const DAILY_BONUSES = [
+  { id:"coin2",  icon:"🪙", name:"コイン2倍デー",   desc:"拾ったコインの獲得が2倍" },
+  { id:"boss3",  icon:"👑", name:"ボス討伐祭",     desc:"ボス撃破ボーナスが3倍（+90）" },
+  { id:"clear3", icon:"🏁", name:"クリア祭",       desc:"ステージクリアボーナスが3倍（+30）" },
+  { id:"combo",  icon:"🌈", name:"コンボ祭",       desc:"コンボ10ごとに +5コイン" }
+];
+const DAILY_POOL = [
+  { id:"stomp", text:"敵を30体踏む",           goal:30, reward:40, key:"stomps" },
+  { id:"coin",  text:"コインを100枚拾う",       goal:100, reward:40, key:"coins" },
+  { id:"clear", text:"ステージを2面クリアする", goal:2,  reward:50, key:"clears" },
+  { id:"boss",  text:"ボスを1体倒す",           goal:1,  reward:60, key:"bossKills" },
+  { id:"dash",  text:"ダッシュを30回使う",      goal:30, reward:30, key:"dashes" },
+  { id:"perf",  text:"コインを全部取ってクリア", goal:1, reward:70, key:"perfectClears" },
+  { id:"spring",text:"バネを10回踏む",          goal:10, reward:30, key:"springs" },
+  { id:"combo", text:"コンボ20を達成する",      goal:20, reward:50, key:"combo" }
+];
+const LOGIN_REWARDS = [20,25,30,35,40,50,150];
+let daily = null;
+function todayKey(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function dayDiff(a,b){ return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000); }
+function seededRand(str){ let h = 1779033703 ^ str.length; for (let i=0;i<str.length;i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; }
+  return function(){ h = Math.imul(h ^ h>>>16, 2246822507); h = Math.imul(h ^ h>>>13, 3266489909); h ^= h>>>16; return (h>>>0)/4294967296; }; }
+function dailySave(){ try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch(e){} }
+function dailyInit(){
+  const today = todayKey(); let old = null;
+  try { const r = localStorage.getItem(DAILY_KEY); if (r) old = JSON.parse(r); } catch(e){}
+  if (old && old.date === today) { daily = old; return; }
+  const R = seededRand("greenhop-" + today);
+  const bonus = DAILY_BONUSES[Math.floor(R()*DAILY_BONUSES.length)].id;
+  const pool = DAILY_POOL.slice(), picks = [];
+  for (let i=0;i<3;i++) picks.push(pool.splice(Math.floor(R()*pool.length),1)[0].id);
+  let streak = 1;
+  if (old && old.lastLogin) { const d = dayDiff(old.lastLogin, today); streak = d === 1 ? (old.streak||0)+1 : (d <= 0 ? (old.streak||1) : 1); }
+  daily = { date:today, bonus, picks, done:{}, maxCombo:0, lastLogin:today, streak,
+    base:{ stomps:stats.stomps, coins:stats.coins, clears:stats.clears, bossKills:stats.bossKills, dashes:stats.dashes, perfectClears:stats.perfectClears, springs:stats.springs },
+    loginReward: LOGIN_REWARDS[(streak-1)%7] };
+  earnCoins(daily.loginReward); dailySave();
+  setTimeout(()=>{ try { showToast("🎁 ログインボーナス +" + daily.loginReward + "コイン（" + streak + "日連続）", 3); } catch(e){} }, 1500);
+}
+function dailyProg(q){ if (q.key === "combo") return Math.min(q.goal, daily.maxCombo); return Math.min(q.goal, (stats[q.key]||0) - (daily.base[q.key]||0)); }
+function dailyTick(){
+  if (!daily) return;
+  if (daily.date !== todayKey()) { dailyInit(); return; }
+  if (typeof combo === "number" && combo > daily.maxCombo) daily.maxCombo = combo;
+  let ch = false;
+  for (const id of daily.picks) { const q = DAILY_POOL.find(x => x.id === id);
+    if (!daily.done[id] && dailyProg(q) >= q.goal) { daily.done[id] = 1; ch = true; earnCoins(q.reward);
+      try { showToast("✅ デイリー達成！「" + q.text + "」 +" + q.reward + "コイン", 2.6); } catch(e){} } }
+  if (ch || daily._dirty) dailySave();
+}
+function dailyMul(kind){ const b = daily && daily.bonus;
+  if (kind==="coin" && b==="coin2") return 2; if (kind==="boss" && b==="boss3") return 3; if (kind==="clear" && b==="clear3") return 3; return 1; }
+function dailyComboBonus(){ if (daily && daily.bonus === "combo") earnCoins(5); }
+setInterval(()=>{ try { dailyTick(); } catch(e){} }, 400);
+
 const SKINS = [
   { name:"ベーシック", body:"#83cf68", head:"#fff8dd", chest:"#fff2c7", ear:"#6fbd58", limb:"#477343", ears:"leaf" },
   { name:"スライム",   shape:"slime",   body:"#6ad8c0" },
@@ -12070,6 +12192,7 @@ function paintHero(c, sk, st) {
 
 function drawPlayer() {
   if (!player) return;
+  drawTrailFx();
   if (player.invincible > 0 && Math.floor(elapsed*18) % 2 === 0 && player.dashTimer <= 0) return;
   const cx = player.x + 17;
   const cy = player.y + 24;
@@ -13078,36 +13201,103 @@ setInterval(() => {
   $("skinBtn").addEventListener("click", () => {
     const ov = document.createElement("div");
     ov.style.cssText = "position:absolute;inset:0;z-index:70;background:rgba(255,248,214,.98);display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;color:#2f4d38;overflow:auto;padding:14px";
-    const h = document.createElement("div"); h.textContent = "🎨 見た目をえらぶ"; h.style.fontSize = "20px"; ov.appendChild(h);
-    const grid = document.createElement("div");
-    grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;width:min(720px,100%)";
-    const cells = [];
+    const h = document.createElement("div"); h.style.fontSize = "20px"; ov.appendChild(h);
+    const msg = document.createElement("div"); msg.style.cssText = "font-size:13px;min-height:18px;color:#b3541e"; ov.appendChild(msg);
+    const sub = (t) => { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "font-size:15px;margin-top:4px"; ov.appendChild(d); };
+    const mkGrid = () => { const g = document.createElement("div"); g.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;width:min(720px,100%)"; ov.appendChild(g); return g; };
+    const cellCss = "display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;border:3px solid #cfe3b8;background:#fff;font:inherit;font-size:12px;color:#2f4d38;cursor:pointer";
     const paintCell = (cv, k) => {
       const c = cv.getContext("2d"); c.clearRect(0, 0, cv.width, cv.height);
       c.save(); c.translate(cv.width / 2, cv.height * .7); c.scale(1.15, 1.15);
       paintHero(c, SKINS[k], { step:0, locked:false, dash:false, inWater:false }); c.restore();
     };
+    let marks = [];
+    const refresh = () => { h.textContent = "🛒 ショップ　🪙 " + shop.wallet; marks.forEach(f => f()); };
+    sub("🎨 見た目");
+    const g1 = mkGrid();
     SKINS.forEach((sk, k) => {
-      const b = document.createElement("button");
-      b.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;border:3px solid #cfe3b8;background:#fff;font:inherit;font-size:12px;color:#2f4d38;cursor:pointer";
+      const b = document.createElement("button"); b.style.cssText = cellCss;
       const cv = document.createElement("canvas"); cv.width = 90; cv.height = 110; paintCell(cv, k);
-      b.appendChild(cv); b.appendChild(document.createTextNode(sk.name));
-      const mark = () => { b.style.borderColor = k === skinIdx ? "#f08a3c" : "#cfe3b8"; b.style.background = k === skinIdx ? "#fff3d8" : "#fff"; };
-      cells.push(mark); mark();
-      b.addEventListener("click", () => { setSkin(k); cells.forEach(f => f()); });
-      grid.appendChild(b);
+      const lab = document.createElement("div");
+      b.appendChild(cv); b.appendChild(document.createTextNode(sk.name)); b.appendChild(lab);
+      const mark = () => {
+        const own = !!shop.skins[k];
+        lab.textContent = own ? (k === skinIdx ? "つかってる" : "もってる") : "🪙 " + skinPrice(k);
+        lab.style.color = own ? "#3a8a4a" : (shop.wallet >= skinPrice(k) ? "#b3541e" : "#999");
+        cv.style.opacity = own ? 1 : .55;
+        b.style.borderColor = k === skinIdx ? "#f08a3c" : "#cfe3b8"; b.style.background = k === skinIdx ? "#fff3d8" : "#fff";
+      };
+      marks.push(mark);
+      b.addEventListener("click", () => {
+        if (!shop.skins[k]) {
+          if (shop.wallet < skinPrice(k)) { msg.textContent = "コインが足りません（あと " + (skinPrice(k) - shop.wallet) + "）"; return; }
+          shop.wallet -= skinPrice(k); shop.skins[k] = 1; msg.textContent = sk.name + " を手に入れた！";
+        } else msg.textContent = "";
+        setSkin(k); shopSave(); refresh();
+      });
+      g1.appendChild(b);
     });
-    ov.appendChild(grid);
-    const ok = document.createElement("button"); ok.className = "btn-main"; ok.textContent = "けってい"; ok.style.cssText = "padding:8px 28px;font-size:15px";
+    sub("✨ 軌跡エフェクト");
+    const g2 = mkGrid();
+    TRAILS.forEach((t) => {
+      const b = document.createElement("button"); b.style.cssText = cellCss;
+      const ic = document.createElement("div"); ic.textContent = t.icon; ic.style.fontSize = "30px";
+      const lab = document.createElement("div");
+      b.appendChild(ic); b.appendChild(document.createTextNode(t.name)); b.appendChild(lab);
+      const mark = () => {
+        const own = !!shop.trails[t.id];
+        lab.textContent = own ? (shop.trail === t.id ? "つかってる" : "もってる") : "🪙 " + t.price;
+        lab.style.color = own ? "#3a8a4a" : (shop.wallet >= t.price ? "#b3541e" : "#999");
+        b.style.borderColor = shop.trail === t.id ? "#f08a3c" : "#cfe3b8"; b.style.background = shop.trail === t.id ? "#fff3d8" : "#fff";
+      };
+      marks.push(mark);
+      b.addEventListener("click", () => {
+        if (!shop.trails[t.id]) {
+          if (shop.wallet < t.price) { msg.textContent = "コインが足りません（あと " + (t.price - shop.wallet) + "）"; return; }
+          shop.wallet -= t.price; shop.trails[t.id] = 1; msg.textContent = t.name + " を手に入れた！";
+        } else msg.textContent = "";
+        shop.trail = t.id; shopSave(); refresh();
+      });
+      g2.appendChild(b);
+    });
+    refresh();
+    const ok = document.createElement("button"); ok.className = "btn-main"; ok.textContent = "とじる"; ok.style.cssText = "padding:8px 28px;font-size:15px";
     ok.addEventListener("click", () => ov.remove()); ov.appendChild(ok);
     document.getElementById("frame").appendChild(ov);
   });
 })();
 
 
+(function(){
+  const btn = document.getElementById("dailyBtn"); if (!btn) return;
+  btn.addEventListener("click", () => {
+    dailyTick();
+    const ov = document.createElement("div");
+    ov.style.cssText = "position:absolute;inset:0;z-index:70;background:rgba(255,248,214,.98);display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;color:#2f4d38;overflow:auto;padding:14px";
+    const box = (html, bg) => { const d = document.createElement("div"); d.style.cssText = "width:min(560px,100%);border-radius:14px;padding:10px 14px;background:"+(bg||"#fff")+";border:3px solid #cfe3b8;font-size:14px"; d.innerHTML = html; ov.appendChild(d); return d; };
+    const h = document.createElement("div"); h.style.fontSize = "20px"; h.textContent = "📅 今日のキャンペーン　" + daily.date + "　🪙 " + shop.wallet; ov.appendChild(h);
+    const b = DAILY_BONUSES.find(x => x.id === daily.bonus);
+    box("<div style='font-size:12px;color:#b3541e'>今日のボーナス</div><div style='font-size:18px'>"+b.icon+" "+b.name+"</div><div style='font-weight:700'>"+b.desc+"</div>", "#fff3d8");
+    let rows = "<div style='font-size:12px;color:#b3541e'>今日のチャレンジ</div>";
+    for (const id of daily.picks) { const q = DAILY_POOL.find(x => x.id === id), pr = dailyProg(q), done = !!daily.done[id];
+      rows += "<div style='margin:6px 0'><div style='display:flex;justify-content:space-between'><span>"+(done?"✅ ":"⬜ ")+q.text+"</span><span>🪙 +"+q.reward+"</span></div>"
+        + "<div style='height:10px;border-radius:6px;background:#e6efd8;overflow:hidden'><div style='height:100%;width:"+(pr/q.goal*100)+"%;background:linear-gradient(90deg,#ff9100,#ffea00,#00e676)'></div></div>"
+        + "<div style='font-size:11px;text-align:right'>"+pr+" / "+q.goal+"</div></div>"; }
+    box(rows);
+    const cyc = ((daily.streak-1)%7)+1; let st = "<div style='font-size:12px;color:#b3541e'>ログインボーナス　"+daily.streak+"日連続</div><div style='display:flex;gap:5px;margin-top:6px'>";
+    LOGIN_REWARDS.forEach((r,i) => { const on = i+1 <= cyc; st += "<div style='flex:1;text-align:center;border-radius:10px;padding:5px 0;font-size:12px;border:2px solid "+(on?"#f08a3c":"#cfe3b8")+";background:"+(on?"#fff3d8":"#fff")+"'>"+(i+1)+"日<br>"+(on?"✔":"")+"<br>+"+r+"</div>"; });
+    box(st + "</div><div style='font-size:11px;margin-top:4px'>7日目は大ボーナス！ 1日あけると連続日数がリセットされます。</div>");
+    const ok = document.createElement("button"); ok.className = "btn-main"; ok.textContent = "とじる"; ok.style.cssText = "padding:8px 28px;font-size:15px";
+    ok.addEventListener("click", () => ov.remove()); ov.appendChild(ok);
+    document.getElementById("frame").appendChild(ov);
+  });
+})();
+
 loadSettings();
 loadKeys();
 loadAll();
+loadShop();
+dailyInit();
 
 if (S.bootScreen === "last") {
   selStage = clamp(saveData.lastStage || 0, 0, STAGES.length - 1);
