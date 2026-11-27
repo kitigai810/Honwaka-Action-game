@@ -11,7 +11,7 @@ return ask(acc.join(","),!!(o&&o.multiple)).then(function(fs){return fs.map(func
 })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>GREEN HOP GRAND ULTIMATE v5 — 36 STAGES + ∞ ENDLESS</title>
+<title>GREEN HOP GRAND ULTIMATE v6 — 36 STAGES + ∞ ENDLESS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -1899,7 +1899,25 @@ body.calm-gauge #airFill,body.calm-gauge #dashFill,body.calm-gauge #comboFill,bo
         <h1 style="font-size:clamp(22px,3.4vw,34px);">📝 更新履歴</h1>
         <div class="cl-list">
           <div class="cl-card latest">
-            <div class="cl-head"><span class="cl-ver">v4</span><span class="cl-badge">NEW</span></div>
+            <div class="cl-head"><span class="cl-ver">v6</span><span class="cl-badge">NEW</span></div>
+            <ul>
+              <li><span class="cl-tag fix">修正</span>極彩大魔王が「避ける」状態のまま固まり、ずっと避け続けて踏めなかった不具合を修正（混沌の合成王の極彩形態も同様）</li>
+              <li><span class="cl-tag add">追加</span>全ボス共通の追加技（予兆つき）：流星群・光柱ウェーブ・追尾オーブ・扇状弾・二連衝撃波・狙い撃ち柱・触手の波・全方位リング（フェーズ2〜）。フェーズが進むほど頻度UP</li>
+            </ul>
+          </div>
+          <div class="cl-card">
+            <div class="cl-head"><span class="cl-ver">v5</span></div>
+            <ul>
+              <li><span class="cl-tag add">変更</span>どんぐり大王のHPを約2.6倍、混沌の合成王のHPを2倍に増量</li>
+              <li><span class="cl-tag add">変更</span>ボスバー・ダッシュ／空気ゲージをカラフルに。ボスバーに光の筋とフェーズ表示</li>
+              <li><span class="cl-tag add">追加</span>虹色のコンボゲージ。ボス踏みつけでコンボ+5</li>
+              <li><span class="cl-tag add">追加</span>踏みつけ・撃破・コンボ時のポップ文字と虹の火花演出</li>
+              <li><span class="cl-tag add">追加</span>設定に「HIT!ポップ文字」「コンボゲージ」「ゲージの派手アニメ」を追加（ポップ文字は初期OFF）</li>
+              <li><span class="cl-tag add">追加</span>新コース「∞ 無限ミックス」：毎回ランダム生成の超ロングコース</li>
+            </ul>
+          </div>
+          <div class="cl-card">
+            <div class="cl-head"><span class="cl-ver">v4</span></div>
             <ul>
               <li><span class="cl-tag add">追加</span>隠しボス「混沌の合成王 ケイオス・クラーケン」：全36面をクリアすると解放。こうもり・沼のヌシ・氷結ゴーレム・プレス王・クラーケン・雷雲ドラゴン・胞子母樹・極彩大魔王・どんぐり大王の9形態に変身して攻撃（HP22／3フェーズ、触手の追撃つき）</li>
               <li><span class="cl-tag add">変更</span>フォントを一新：見出し・ボタン・ステージ名は「Mochiy Pop One」、本文は「Zen Maru Gothic」</li>
@@ -7181,6 +7199,74 @@ function startRoar() {
   showToast("咆哮！ 足場が揺れる！！", 2.4);
 }
 
+/* ============================================================
+   v6: 全ボス共通の追加技（待機中に割り込み。必ず予兆つき）
+============================================================ */
+const EXTRA_MOVES = {
+  meteor(b){ // 流星群
+    const n = 4 + b.phase*2;
+    for (let i=0;i<n;i++) spawnBossShot({ x:b.arenaL+40+Math.random()*(b.arenaR-b.arenaL-80), y:-20-i*40, vx:0, vy:380, r:15, warn:.8+i*.12, life:3.5, kind:"sonic", gravity:260, color:"#ffb060", hitMsg:"流星群。影が予兆でした。" });
+    return "☄ 流星群！";
+  },
+  pillarWave(b){ // 光柱ウェーブ（端から順番）
+    const dir = Math.random()<.5 ? 1 : -1, n = 6 + b.phase;
+    const span = (b.arenaR-b.arenaL-80)/(n-1);
+    for (let i=0;i<n;i++){
+      const x = dir>0 ? b.arenaL+30+i*span : b.arenaR-90-i*span;
+      spawnBossZone({ x, y:0, w:64, h:620, warn:.9+i*.22, life:.5, kind:"pillar", color:"bolt", hitMsg:"光柱ウェーブ。端から順に来ます。" });
+    }
+    return "⚡ 光柱ウェーブ！";
+  },
+  homing(b){ // 追尾オーブ
+    const n = b.phase>=3 ? 2 : 1;
+    for (let i=0;i<n;i++) spawnBossShot({ x:b.x+b.w/2, y:b.y+20, vx:(i?1:-1)*120, vy:-140, r:16, warn:.9, life:4.2, kind:"sonic", gravity:0, homing:true, color:"#ff6ad8", hitMsg:"追尾オーブ。ジャンプで引きつけてかわそう。" });
+    return "🔮 追尾オーブ！";
+  },
+  fan(b){ // 扇状弾
+    const n = 3 + b.phase*2, base = Math.atan2((player.y+20)-(b.y+b.h/2),(player.x+17)-(b.x+b.w/2));
+    for (let i=0;i<n;i++){ const a = base+(i-(n-1)/2)*.22;
+      spawnBossShot({ x:b.x+b.w/2, y:b.y+b.h/2, vx:Math.cos(a)*300, vy:Math.sin(a)*300, r:12, warn:.7, life:3, kind:"sonic", gravity:0, color:"#ff5a5a", hitMsg:"扇状弾。隙間を抜けよう。" }); }
+    return "💢 扇状弾！";
+  },
+  ring(b){ // 全方位リング
+    const n = 10 + b.phase*2;
+    for (let i=0;i<n;i++){ const a = i*Math.PI*2/n;
+      spawnBossShot({ x:b.x+b.w/2, y:b.y+b.h/2, vx:Math.cos(a)*250, vy:Math.sin(a)*250-60, r:13, warn:.8, life:3, kind:"sonic", gravity:90, color:"#a0d0ff", hitMsg:"全方位リング。" }); }
+    return "💠 全方位リング！";
+  },
+  doubleWave(b){ // 衝撃波ダブル（ジャンプで越える）
+    spawnGroundWave(b.x+b.w/2,-1,300); spawnGroundWave(b.x+b.w/2,1,300);
+    setTimeout(()=>{ if(world&&world.boss===b&&!b.defeated){ spawnGroundWave(b.x+b.w/2,-1,340); spawnGroundWave(b.x+b.w/2,1,340);} },700);
+    return "🌊 二連衝撃波！ジャンプ！";
+  },
+  snipe(b){ // 足元ねらい柱
+    const px = player.x+player.w/2;
+    for (let i=-1;i<=1;i++) spawnBossZone({ x:clamp(px+i*130-30,b.arenaL,b.arenaR-60), y:0, w:60, h:620, warn:1.0+Math.abs(i)*.15, life:.5, kind:"pillar", color:"bolt", hitMsg:"狙い撃ち柱。足元の影から離れよう。" });
+    return "🎯 狙い撃ち！";
+  },
+  tentacles(b){ // 触手の波
+    const n = 3 + b.phase;
+    for (let i=0;i<n;i++){ const tx = clamp(player.x+(i-n/2)*110, b.arenaL+30, b.arenaR-70);
+      spawnBossZone({ x:tx, y:380, w:50, h:240, warn:1+i*.2, life:1, kind:"tentacle", color:"tentacle" }); }
+    return "🐙 触手の波！";
+  }
+};
+function bossExtraMoves(b, dt){
+  if (b.type === "chaos" || b.defeated || !b.active) return;
+  if (b.xT === undefined) b.xT = 3.5;
+  if (b.state !== "idle") return;
+  b.xT -= dt;
+  if (b.xT > 0) return;
+  b.xT = [0,5.5,4.2,3.2][b.phase] * (.8 + Math.random()*.5);
+  const pool = ["meteor","pillarWave","homing","fan","doubleWave","snipe","tentacles"];
+  if (b.phase >= 2) pool.push("ring");
+  const name = pool[Math.floor(Math.random()*pool.length)];
+  const msg = EXTRA_MOVES[name](b);
+  showToast(b.name + "の技：" + msg, 1.4);
+  tone(420, .12, "sawtooth", .03, "boss");
+  b.xT += 1.2; // 技の直後は少し間を空ける
+}
+
 function updateBoss(dt) {
   const b = world.boss;
   if (!b || b.defeated) return;
@@ -7224,6 +7310,7 @@ function updateBoss(dt) {
     default: aiAcornKing(b, dt); break;
   }
 
+  bossExtraMoves(b, dt);
   updateBossProjectiles(dt, b);
   updateBossZones(dt, b);
   updateBossGroundWaves(dt, b);
@@ -7453,10 +7540,18 @@ function aiRainbowKing(b, dt) {
       b.state = "stun";
     }
   }
+  else if (b.state === "dodge") {
+    b.x = clamp(b.x + b.dodgeDir*520*dt, L, R - b.w);
+    if (b.t > .28) { b.t = 0; b.state = "idle"; }
+  }
+  else if (b.state === "retreat") {
+    if (b.t > .55) { b.t = 0; b.state = "idle"; }
+  }
   else if (b.state === "stun") {
     b.y = b.homeY;
     if (b.t > 2.2*ST/sp) { b.t = 0; b.state = "idle"; }
   }
+  else { b.t = 0; b.state = "idle"; }
 }
 
 /* ============================================================
