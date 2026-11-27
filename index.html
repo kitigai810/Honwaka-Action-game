@@ -85,6 +85,14 @@ h1, h2, .btn-main, .btn-sub, .choice strong {
 h1 { font-weight: 400; }
 h2 { font-weight: 400; }
 
+.choice.locked { opacity: .55; filter: grayscale(.7); cursor: not-allowed; }
+.choice.chaos-stage:not(.locked) {
+  background: linear-gradient(135deg, #3a1c58, #7a2a8a);
+  color: #ffe9ff;
+  box-shadow: 0 6px 0 rgba(60,20,90,.4), 0 0 18px rgba(200,100,255,.55), inset 0 0 0 2px rgba(255,200,255,.6);
+}
+.choice.chaos-stage:not(.locked) strong { color: #ffd6ff; }
+
 .ver-pill {
   display: inline-block;
   vertical-align: middle;
@@ -1276,7 +1284,7 @@ select {
 
         <div class="suggest-box" id="suggestBox"></div>
 
-        <h2>ステージ選択（全36面）</h2>
+        <h2>ステージ選択（全36面＋隠しボス）</h2>
         <div class="grid5" id="stageBox">
           <button class="choice" data-s="0"><strong>1 草原</strong><span>基本・バネ・押し箱・壁キック</span></button>
           <button class="choice" data-s="1"><strong>2 洞窟</strong><span>暗闇・水晶灯・ツタ・点滅床</span></button>
@@ -1314,6 +1322,7 @@ select {
           <button class="choice" data-s="34"><strong>裏三 水晶の星洞</strong><span>軽重力・水晶の洞窟・雷球・探照灯</span></button>
           <button class="choice" data-s="35"><strong>裏四 彗星の螺旋</strong><span>螺旋の長丁場・★・レーザー</span></button>
           <button class="choice final-boss" data-s="22"><strong>裏終 極彩大魔王</strong><span>裏ボス／衝撃波・お菓子の雨</span></button>
+          <button class="choice final-boss chaos-stage locked" data-s="36" id="chaosStageBtn"><strong>🔒 ？？？</strong><span>全36面をクリアすると解放</span></button>
         </div>
 
         <div class="actions">
@@ -1783,6 +1792,7 @@ select {
           <div class="cl-card latest">
             <div class="cl-head"><span class="cl-ver">v4</span><span class="cl-badge">NEW</span></div>
             <ul>
+              <li><span class="cl-tag add">追加</span>隠しボス「混沌の合成王 ケイオス・クラーケン」：全36面をクリアすると解放。こうもり・沼のヌシ・氷結ゴーレム・プレス王・クラーケン・雷雲ドラゴン・胞子母樹・極彩大魔王・どんぐり大王の9形態に変身して攻撃（HP22／3フェーズ、触手の追撃つき）</li>
               <li><span class="cl-tag add">変更</span>フォントを一新：見出し・ボタン・ステージ名は「Mochiy Pop One」、本文は「Zen Maru Gothic」</li>
               <li><span class="cl-tag add">変更</span>ゲーム画面（キャンバス内）の文字も同じフォントに統一</li>
               <li><span class="cl-tag fix">修正</span>タイトルの「20 STAGES」を実際の36面に合わせて「36 STAGES」に修正</li>
@@ -2667,6 +2677,18 @@ function writeChal() {
 
 const recordKey = (s, d) => s + "_" + d;
 
+/* 隠しボス（ステージ36）の解放条件：ステージ0〜35を、どれかの難易度で全てクリア */
+function allStagesCleared() {
+  for (let i = 0; i < 36; i++) {
+    let ok = false;
+    for (const d of ["easy","normal","hard","ex"]) {
+      if (saveData.cleared[recordKey(i, d)]) { ok = true; break; }
+    }
+    if (!ok) return false;
+  }
+  return true;
+}
+
 function recordClear(stageIdx, diffId, time, coins, total, misses) {
   const key = recordKey(stageIdx, diffId);
   saveData.cleared[key] = true;
@@ -3408,7 +3430,8 @@ const STAGES = [
   { name:"歯車の時計塔", theme:"factory", kind:"normal", width:8000, skyTop:"#b8c4d0", skyBot:"#e2e8ee", hillA:"#8a94a2", hillB:"#6a7482", ground:"metal", tip:"歯車・プレス・レーザーの塔。" },
   { name:"虹の彼方", theme:"candy", kind:"normal", width:8000, skyTop:"#ffc8ea", skyBot:"#fff0c0", hillA:"#ffb0d8", hillB:"#ff94c8", ground:"grass", tip:"総集編の長いコース。★で大逆転。" },
   { name:"裏三・水晶の星洞", theme:"space", kind:"normal", width:8000, lowGrav:true, skyTop:"#0f1f3d", skyBot:"#2a4a7a", hillA:"#3a5a8a", hillB:"#284470", ground:"crystal", tip:"裏：軽い重力で水晶の洞窟を駆け抜けろ！" },
-  { name:"裏四・彗星の螺旋", theme:"space", kind:"normal", width:8400, lowGrav:true, skyTop:"#2a0f3d", skyBot:"#7a2a6a", hillA:"#8a3a7a", hillB:"#702868", ground:"skybrick", tip:"裏：★むてきを活かして長い螺旋を突破！" }
+  { name:"裏四・彗星の螺旋", theme:"space", kind:"normal", width:8400, lowGrav:true, skyTop:"#2a0f3d", skyBot:"#7a2a6a", hillA:"#8a3a7a", hillB:"#702868", ground:"skybrick", tip:"裏：★むてきを活かして長い螺旋を突破！" },
+  { name:"終：混沌の合成王", theme:"castle", kind:"final", width:3800, skyTop:"#14062a", skyBot:"#52206a", hillA:"#3a1c58", hillB:"#2a1244", ground:"castle", bossType:"chaos", secret:true, tip:"全ボスの力を宿した王：形態が変わるたびに攻撃も変わる！予兆を見て、光る頭を踏もう！" }
 ];
 
 /* ============================================================
@@ -3722,7 +3745,7 @@ function buildBossArena(w, L, R, kind, o = {}) {
 function makeBoss(type, x, hp, name, L, R) {
   return {
     type:type, name:name, x:x, y:470,
-    w: type === "stormdragon" ? 150 : type === "kraken" ? 130 : 120,
+    w: type === "stormdragon" ? 150 : type === "chaos" ? 140 : type === "kraken" ? 130 : 120,
     h: type === "stormdragon" ? 130 : 150,
     vx:0, vy:0, hp:hp, maxHp:hp,
     state:"idle", t:0, dir:-1, inv:0,
@@ -4674,6 +4697,26 @@ function buildStage21() {
   return w;
 }
 
+function buildStage36() {
+  const w = blankWorld(36);
+  addGround(w, -300, 4300, 620, 160, "castle");
+  addSign(w, 150, 540, "終：混沌の合成王\n全ボスの力を宿した王！\n形態が変わるたび攻撃も変わる\n上から降る赤い影は触手の予兆\n形態チェンジ直後が踏みどき");
+  coinLine(w, 300, 575, 8, 54);
+  addPlat(w, 700, 500, 200, 30, "castle", { oneWay:true, noScale:true });
+  addPlat(w, 1000, 420, 200, 30, "cloud", { oneWay:true, noScale:true });
+  coinLine(w, 730, 460, 4, 46);
+  coinLine(w, 1030, 380, 4, 46);
+  buildBossArena(w, 1500, 3150, "castle", { topKind:"cloud" });
+  addFoe(w, 600, 590, 450, 900, "snail");
+  const hp = Math.max(8, Math.round(22 * diff.midHpMul * G.bossHp()));
+  w.boss = makeBoss("chaos", 2300, hp, "混沌の合成王 ケイオス・クラーケン", 1450, 3200);
+  w.bossKind = "final";
+  addCp(w, 200);
+  addCp(w, 1350);
+  decorate(w, 3600);
+  return w;
+}
+
 function buildStage22() {
   const w = blankWorld(22);
   addGround(w, -300, 3800, 620, 160, "grass");
@@ -5067,7 +5110,8 @@ const BUILDERS = [
   buildStage10, buildStage11, buildStage12, buildStage13, buildStage14,
   buildStage15, buildStage16, buildStage17, buildStage18, buildStage19,
   buildStage20, buildStage21, buildStage22,
-  ...Array.from({ length:13 }, (_, k) => () => buildNew(23 + k))
+  ...Array.from({ length:13 }, (_, k) => () => buildNew(23 + k)),
+  buildStage36
 ];
 
 /* ============================================================
@@ -5290,6 +5334,8 @@ function resetBossOnRespawn() {
   b.dodgeCool = 0;
   b.dashCount = 0;
   b.submerged = false;
+  b.form = null;
+  b.formFlash = 0;
   b.tentacles.length = 0;
   b.boomerangs.length = 0;
   world.acorns.length = 0;
@@ -5335,6 +5381,7 @@ function stageClear() {
   const perfect = collected >= totalCoins && totalCoins > 0;
   if (perfect) stats.perfectClears++;
   if (world.meta.kind !== "normal") stats.bossKills++;
+  const hadAll = allStagesCleared();
   recordClear(world.idx, diff.id, elapsed, collected, totalCoins, deaths);
 
   /* チャレンジ判定 */
@@ -5357,11 +5404,14 @@ function stageClear() {
   checkAchievements();
   writeStats();
 
-  const isLast = mode === "rush" ? rushIdx >= RUSH.length - 1 : world.idx === 22;
+  const isLast = mode === "rush" ? rushIdx >= RUSH.length - 1 : (world.idx === 22 || world.idx === 36);
+  const chaosUnlocked = mode !== "rush" && world.idx !== 36 && !hadAll && allStagesCleared();
   const kind = world.meta.kind;
   if (mode === "rush") { rushHearts = Math.min(E.hearts, hearts + 1); try { if (isLast) localStorage.removeItem("ghg_rush"); else localStorage.setItem("ghg_rush", JSON.stringify({ idx:rushIdx + 1, hearts:rushHearts })); } catch (e) {} }
   ui.clearTitle.textContent = mode === "rush" ? (isLast ? "ボスラッシュ完全制覇！" : "ボス撃破！ " + (rushIdx + 1) + " / " + RUSH.length)
     : world.idx === 19 ? "最終ボス撃破！裏ステージ出現！"
+    : world.idx === 36 ? "真・完全制覇！混沌の合成王を撃破！"
+    : chaosUnlocked ? "全ステージ制覇！隠しボス出現！"
     : isLast ? "全コース完全制覇！"
     : kind === "mini" ? "小ボス撃破！"
     : kind === "mid" ? "中ボス撃破！"
@@ -5374,7 +5424,9 @@ function stageClear() {
   if (chalResult) {
     txt += "🏆 " + chalResult.name + "：" + (chalResult.ok ? "達成！" : "未達成") + "\n";
   }
-  txt += isLast ? "全コース完走、おめでとう！" : "次のステージへ進みましょう。";
+  txt += world.idx === 36 ? "全ボスの力を超えた！ あなたが真のチャンピオンです！"
+    : chaosUnlocked ? "メニューのステージ選択に「終：混沌の合成王」が解放されました！"
+    : isLast ? "全コース完走、おめでとう！" : "次のステージへ進みましょう。";
   ui.clearText.textContent = txt;
   ui.next.textContent = mode === "rush" ? (isLast ? "メニューへ" : "次のボスへ！") : isLast ? "ステージ1へ戻る" : world.idx === 19 ? "裏ステージへ進む！" : "次のステージへ";
 
@@ -6817,6 +6869,7 @@ function updateMinis(dt) {
    JS SECTION 22: ボス共通ヘルパー
 ============================================================ */
 function bossHeadRect(b) {
+  if (b.type === "chaos") return bossHeadRect(Object.assign({}, b, { type: b.form || "kraken" }));
   if (b.type === "batbaron") return { x:b.x-4, y:b.y-6, w:b.w+8, h:46 };
   if (b.type === "stormdragon") return { x:b.x+10, y:b.y-8, w:b.w-20, h:52 };
   if (b.type === "kraken") return { x:b.x+6, y:b.y-4, w:b.w-12, h:54 };
@@ -6825,6 +6878,7 @@ function bossHeadRect(b) {
 }
 
 function bossBodyRect(b) {
+  if (b.type === "chaos") return bossBodyRect(Object.assign({}, b, { type: b.form || "kraken" }));
   if (b.type === "batbaron") return { x:b.x+8, y:b.y+30, w:b.w-16, h:b.h-34 };
   if (b.type === "stormdragon") return { x:b.x+12, y:b.y+40, w:b.w-24, h:b.h-44 };
   if (b.type === "kraken") return { x:b.x+10, y:b.y+46, w:b.w-20, h:b.h-50 };
@@ -6948,6 +7002,7 @@ function updateBoss(dt) {
     case "stormdragon": aiStormDragon(b, dt); break;
     case "sporemother": aiSporeMother(b, dt); break;
     case "rainbowking": aiRainbowKing(b, dt); break;
+    case "chaos": aiChaos(b, dt); break;
     default: aiAcornKing(b, dt); break;
   }
 
@@ -7176,6 +7231,100 @@ function aiRainbowKing(b, dt) {
   else if (b.state === "stun") {
     b.y = b.homeY;
     if (b.t > 2.2*ST/sp) { b.t = 0; b.state = "idle"; }
+  }
+}
+
+/* ============================================================
+   裏ボス：混沌の合成王（全ボスの形態を切り替えて戦う）
+============================================================ */
+const CHAOS_FORMS = ["kraken","batbaron","swamplord","icegolem","pressking","stormdragon","sporemother","rainbowking","acornking"];
+const CHAOS_INFO = {
+  kraken:      ["深海の触手", "#8a5ab8"],
+  batbaron:    ["こうもりの翼", "#6a4a9a"],
+  swamplord:   ["沼のヌシの毒", "#7aa84a"],
+  icegolem:    ["氷結の巨体", "#8ad0f0"],
+  pressking:   ["鋼鉄の圧力", "#9aa8b8"],
+  stormdragon: ["雷雲の怒り", "#ffe060"],
+  sporemother: ["胞子の呪い", "#c07ad8"],
+  rainbowking: ["極彩の衝撃", "#ff8ac8"],
+  acornking:   ["大王の威厳", "#d8a050"]
+};
+
+function chaosRunForm(b, dt) {
+  switch (b.form) {
+    case "batbaron": aiBatBaron(b, dt); break;
+    case "swamplord": aiSwampLord(b, dt); break;
+    case "icegolem": aiIceGolem(b, dt); break;
+    case "pressking": aiPressKing(b, dt); break;
+    case "kraken": aiKraken(b, dt); break;
+    case "stormdragon": aiStormDragon(b, dt); break;
+    case "sporemother": aiSporeMother(b, dt); break;
+    case "rainbowking": aiRainbowKing(b, dt); break;
+    default: aiAcornKing(b, dt); break;
+  }
+}
+
+function chaosSwitchForm(b, f, silent) {
+  b.form = f;
+  b.formAtk = 0;
+  b.state = "idle";
+  b.t = 0;
+  b.vx = 0;
+  b.vy = 0;
+  b.y = b.homeY;
+  b.submerged = false;
+  b.tentacles.length = 0;
+  b.boomerangs.length = 0;
+  b.comboLeft = 0;
+  b.dashCount = 0;
+  b.guardT = 0;
+  b.rollAngle = 0;
+  b.formFlash = .9;
+  world.roar = null;
+  if (!silent) {
+    addShake(8);
+    tone(180, .25, "sawtooth", .04, "boss");
+    showToast("形態変化！ 「" + CHAOS_INFO[f][0] + "」", 1.8);
+  }
+}
+
+function aiChaos(b, dt) {
+  if (!b.form) {
+    chaosSwitchForm(b, "kraken", true);
+    b.chaosT = 4;
+  }
+  b.formFlash = Math.max(0, (b.formFlash || 0) - dt);
+
+  const prev = b.state;
+  chaosRunForm(b, dt);
+  if (prev === "idle" && b.state !== "idle" && b.state !== "dodge" && b.state !== "retreat") b.formAtk++;
+
+  /* 技を出し終えて待機に戻ったら、別の形態へ */
+  const need = b.phase >= 3 ? 1 : 2;
+  if (b.state === "idle" && b.formAtk >= need) {
+    let f;
+    do { f = CHAOS_FORMS[Math.floor(Math.random() * CHAOS_FORMS.length)]; } while (f === b.form);
+    chaosSwitchForm(b, f, false);
+  }
+
+  /* 混沌の追撃：どの形態でも降ってくる触手（必ず予兆あり）。スタン中・形態変化直後は出さない */
+  const quiet = b.state === "stun" || b.state === "shatter" || b.state === "retreat" || b.state === "dodge" || b.formFlash > 0;
+  if (!quiet) b.chaosT -= dt;
+  if (b.chaosT <= 0) {
+    b.chaosT = [0, 6.5, 5, 3.6][b.phase];
+    for (let i = 0; i < b.phase; i++) {
+      const tx = clamp(player.x + (i === 0 ? 0 : (Math.random() - .5) * 380), b.arenaL + 30, b.arenaR - 70);
+      spawnBossZone({ x:tx, y:380, w:50, h:240, warn:1.0, life:1.0, kind:"tentacle", color:"tentacle" });
+    }
+    if (b.phase >= 3) {
+      spawnBossShot({
+        x:b.x + b.w/2, y:b.y + 60,
+        vx:(player.x + 17 < b.x + b.w/2 ? -1 : 1) * 200, vy:-80, r:14, warn:.9, life:3.2,
+        kind:"ink", gravity:160, color:"#d070ff",
+        hitMsg:"混沌の弾。予兆を見よう。"
+      });
+    }
+    tone(150, .12, "sine", .03, "boss");
   }
 }
 
@@ -10623,7 +10772,73 @@ function drawFunStuff() {
   }
 }
 
+function drawChaosBody(b) {
+  const f = b.form || "kraken";
+  const col = CHAOS_INFO[f][1];
+  const cy = -b.h * .55;
+  const pulse = Math.sin(elapsed * 4) * .5 + .5;
+
+  /* オーラ */
+  const ar = 120 + pulse * 18 + (b.phase - 1) * 14 + (b.formFlash || 0) * 80;
+  const g = ctx.createRadialGradient(0, cy, 20, 0, cy, ar);
+  g.addColorStop(0, "rgba(255,255,255,0)");
+  g.addColorStop(.6, col + "55");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, cy, ar, 0, 7);
+  ctx.fill();
+
+  /* 現在の形態の見た目で本体を描く */
+  const realType = b.type;
+  b.type = f;
+  drawBossBody(b);
+  b.type = realType;
+
+  /* 周回する9つの力の珠（今の形態は大きく光る） */
+  for (let i = 0; i < CHAOS_FORMS.length; i++) {
+    const k = CHAOS_FORMS[i];
+    const a = elapsed * (1.1 + (b.phase - 1) * .3) + i * (Math.PI * 2 / CHAOS_FORMS.length);
+    const ox = Math.cos(a) * 96;
+    const oy = cy + Math.sin(a) * 46;
+    const cur = k === f;
+    ctx.fillStyle = CHAOS_INFO[k][1];
+    ctx.globalAlpha = cur ? 1 : .75;
+    ctx.beginPath();
+    ctx.arc(ox, oy, cur ? 9 : 5, 0, 7);
+    ctx.fill();
+    if (cur) {
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 形態変化直後のリング */
+  if (b.formFlash > 0) {
+    ctx.strokeStyle = "rgba(255,255,255," + Math.min(1, b.formFlash) + ")";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(0, cy, 40 + (1 - b.formFlash) * 130, 0, 7);
+    ctx.stroke();
+  }
+
+  /* 形態名 */
+  ctx.save();
+  ctx.font = "900 12px \"Zen Maru Gothic\", sans-serif";
+  ctx.textAlign = "center";
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba(20,6,42,.85)";
+  ctx.fillStyle = col;
+  const label = "【" + CHAOS_INFO[f][0] + "】";
+  ctx.strokeText(label, 0, -b.h - 62);
+  ctx.fillText(label, 0, -b.h - 62);
+  ctx.restore();
+}
+
 function drawBossBody(b) {
+  if (b.type === "chaos") { drawChaosBody(b); return; }
   const flash = b.flash > 0 && Math.floor(elapsed*20) % 2 === 0;
   const vul = b.state === "stun" || b.state === "shatter";
   const guard = b.state === "guard";
@@ -11957,7 +12172,17 @@ function refreshRecordLine() {
   }
 }
 
+function refreshChaosLock() {
+  const btn = $("chaosStageBtn");
+  if (!btn) return;
+  const open = allStagesCleared();
+  btn.classList.toggle("locked", !open);
+  btn.querySelector("strong").textContent = open ? "終 混沌の合成王" : "🔒 ？？？";
+  btn.querySelector("span").textContent = open ? "全ボスの形態を操る隠しボス／超高難度" : "全36面をクリアすると解放";
+}
+
 function refreshStageMarks() {
+  refreshChaosLock();
   document.querySelectorAll("#stageBox .choice").forEach(btn => {
     const idx = Number(btn.dataset.s);
     const old = btn.querySelector(".cleared-mark");
@@ -12442,6 +12667,10 @@ document.querySelectorAll("#diffBox .choice").forEach(btn => {
 
 document.querySelectorAll("#stageBox .choice").forEach(btn => {
   btn.addEventListener("click", () => {
+    if (Number(btn.dataset.s) === 36 && !allStagesCleared()) {
+      showToast("🔒 全36面をクリアすると挑戦できます！", 2.2);
+      return;
+    }
     selStage = Number(btn.dataset.s);
     document.querySelectorAll("#stageBox .choice").forEach(b => b.classList.remove("selected"));
     btn.classList.add("selected");
