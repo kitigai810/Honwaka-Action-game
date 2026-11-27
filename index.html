@@ -11,7 +11,7 @@ return ask(acc.join(","),!!(o&&o.multiple)).then(function(fs){return fs.map(func
 })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>GREEN HOP GRAND ULTIMATE v4 — 36 STAGES / FULL SYSTEM</title>
+<title>GREEN HOP GRAND ULTIMATE v5 — 36 STAGES + ∞ ENDLESS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -277,37 +277,106 @@ canvas {
 .boss-name {
   text-align: center;
   font-weight: 950;
-  color: #5a3d2b;
-  text-shadow: 0 2px 0 rgba(255,255,255,.6);
-  margin-bottom: 3px;
-  font-size: calc(14px * var(--font-scale));
+  color: #fff;
+  font-family: "Mochiy Pop One", "Zen Maru Gothic", sans-serif;
+  letter-spacing: .04em;
+  text-shadow: 0 2px 0 #7a1626, 2px 0 0 #7a1626, -2px 0 0 #7a1626, 0 -2px 0 #7a1626, 0 0 12px rgba(255,60,80,.7);
+  margin-bottom: 5px;
+  font-size: calc(17px * var(--font-scale));
 }
 
 .boss-track {
-  height: 15px;
+  position: relative;
+  height: 28px;
   border-radius: 999px;
-  background: rgba(255, 252, 224, .85);
+  background: linear-gradient(180deg, #3a0f1a, #1c0610);
+  border: 3px solid #fff4d8;
   overflow: hidden;
   box-shadow:
-    inset 0 0 0 2px rgba(255,255,255,.7),
-    0 6px 14px rgba(60, 40, 20, .2);
+    0 0 0 3px #7a1626,
+    0 8px 18px rgba(80, 10, 20, .45),
+    0 0 22px rgba(255, 70, 70, .35);
 }
 
-#bossFill {
-  height: 100%;
+#bossGhost, #bossFill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
   width: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ffb35c, #e2694a);
-  transition: width .2s ease;
+}
+#bossGhost { background: linear-gradient(180deg, #fff6c0, #ffd75e); opacity: .9; transition: width .6s ease .25s; }
+#bossFill {
+  background: linear-gradient(90deg, #ff3b3b, #ff8a2b, #ffd23b, #5be35b, #35d0ff, #a066ff, #ff4fb0, #ff3b3b);
+  background-size: 200% 100%;
+  animation: bossRainbow 3s linear infinite;
+  transition: width .15s ease;
+}
+@keyframes bossRainbow { to { background-position: 200% 0; } }
+
+/* 立体感のツヤ */
+.boss-track::before {
+  content: "";
+  position: absolute;
+  left: 8px; right: 8px; top: 3px; height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,0));
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* HPの区切り線とフェーズの目印 */
+.boss-seg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, rgba(20,0,10,.55) 0, rgba(20,0,10,.55) 2px, transparent 2px, transparent var(--seg, 10%));
+}
+.boss-mark {
+  position: absolute;
+  top: -2px; bottom: -2px;
+  width: 4px;
+  background: #fff;
+  box-shadow: 0 0 8px #fff, 0 0 0 1px rgba(120,20,30,.7);
+  z-index: 4;
+  pointer-events: none;
+}
+.boss-mark.m1 { left: 66.6%; }
+.boss-mark.m2 { left: 33.3%; }
+
+/* フェーズごとに色が熱くなる */
+#bossBar.ph2 #bossFill { background: linear-gradient(90deg, #ffe14a, #ff9a2a, #ff4a2a, #ff9a2a, #ffe14a); background-size: 200% 100%; animation-duration: 1.6s; }
+#bossBar.ph3 #bossFill { background: linear-gradient(90deg, #ff1e3c, #b00020, #ff4a3a, #b00020, #ff1e3c); background-size: 200% 100%; animation-duration: .9s; }
+#bossBar.ph3 .boss-track { animation: bossPulse .7s ease-in-out infinite; }
+@keyframes bossPulse {
+  50% { box-shadow: 0 0 0 3px #ff2a3c, 0 8px 18px rgba(80,10,20,.45), 0 0 34px rgba(255,40,60,.85); }
+}
+#bossBar.hit { animation: bossHit .25s ease; }
+@keyframes bossHit {
+  20% { transform: translateX(calc(-50% - 7px)) scale(1.03); }
+  45% { transform: translateX(calc(-50% + 7px)) scale(1.03); }
+  70% { transform: translateX(calc(-50% - 3px)); }
+}
+
+.boss-phase-chip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #e2294a;
+  color: #fff;
+  font-size: .8em;
+  text-shadow: none;
+  box-shadow: 0 2px 0 rgba(90,10,25,.4);
 }
 
 #bossPips {
   text-align: center;
-  margin-top: 3px;
-  font-size: calc(12px * var(--font-scale));
+  margin-top: 5px;
+  font-size: calc(14px * var(--font-scale));
   font-weight: 900;
-  color: #7a5030;
-  text-shadow: 0 1px 0 rgba(255,255,255,.6);
+  color: #fff;
+  text-shadow: 0 2px 0 #5a1020, 1px 0 0 #5a1020, -1px 0 0 #5a1020, 0 -1px 0 #5a1020;
 }
 
 /* ============================================================
@@ -1212,6 +1281,31 @@ select {
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   input[type="range"] { width: 118px; }
 }
+
+/* ===== v5: カラフルゲージ＆ドーパミン演出 ===== */
+.gauge-track{width:96px;height:13px;background:rgba(40,40,70,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 8px rgba(255,255,255,.4)}
+#airFill{background:linear-gradient(90deg,#00e5ff,#2979ff,#7c4dff,#00e5ff);background-size:200% 100%;animation:gShift 1.4s linear infinite}
+#dashFill{background:linear-gradient(90deg,#ffea00,#ff9100,#ff1744,#ff9100,#ffea00);background-size:200% 100%;animation:gShift 1.1s linear infinite}
+#comboFill{background:linear-gradient(90deg,#ff1744,#ff9100,#ffea00,#00e676,#00b0ff,#d500f9,#ff1744);background-size:300% 100%;animation:gShift .8s linear infinite}
+@keyframes gShift{to{background-position:200% 0}}
+#hearts{color:#ff1744;text-shadow:0 0 8px rgba(255,23,68,.7);letter-spacing:2px}
+#comboWrap{display:none;font-weight:900}
+#comboWrap.on{display:flex}
+#comboNum{font-family:"Mochiy Pop One",sans-serif;color:#ff1744;font-size:1.25em;min-width:2.2em;text-align:center;text-shadow:0 0 8px #ffea00}
+#comboWrap.hot{animation:bossPulse .5s ease-in-out infinite}
+.boss-track{height:36px;border-color:#fff;box-shadow:0 0 0 4px #b00020,0 0 26px rgba(255,23,68,.8),0 0 50px rgba(255,145,0,.45)}
+#bossFill::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:bossShine 1.6s linear infinite}
+@keyframes bossShine{to{left:120%}}
+#bossBar.ph1 #bossFill{background:linear-gradient(90deg,#00e676,#ffea00,#ff9100,#ff1744,#ffea00,#00e676);background-size:200% 100%}
+.boss-name{font-size:calc(21px*var(--font-scale))}
+#bossBar.ph3 .boss-name{animation:bossHit .3s linear infinite}
+#bossPips{font-size:calc(16px*var(--font-scale));color:#ffea00}
+#popLayer{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+body.calm-gauge #bossFill::after{display:none}
+body.calm-gauge #airFill,body.calm-gauge #dashFill,body.calm-gauge #comboFill,body.calm-gauge #bossFill,body.calm-gauge #comboWrap,body.calm-gauge .boss-track,body.calm-gauge .boss-name{animation:none!important}
+.pop{position:absolute;left:50%;top:38%;transform:translate(-50%,0);font-family:"Mochiy Pop One",sans-serif;font-size:44px;color:#fff;white-space:nowrap;
+ text-shadow:0 4px 0 #b00020,3px 0 0 #b00020,-3px 0 0 #b00020,0 -3px 0 #b00020,0 0 20px #ffea00;animation:popUp .9s ease-out forwards}
+@keyframes popUp{0%{transform:translate(-50%,20px) scale(.3);opacity:0}20%{transform:translate(-50%,0) scale(1.35);opacity:1}100%{transform:translate(-50%,-90px) scale(1);opacity:0}}
 </style>
 </head>
 <body>
@@ -1227,6 +1321,7 @@ select {
         <div class="pill" id="coinLabel">コイン 0/0</div>
         <div class="pill" id="hearts">♥♥♥</div>
         <div class="pill" id="jumpWrap"><span>JUMP</span><span id="jumpPips">●</span></div>
+        <div class="pill" id="comboWrap"><span>COMBO</span><b id="comboNum">0</b><span class="gauge-track"><span class="gauge-fill" id="comboFill"></span></span></div>
         <div class="pill" id="dashWrap"><span>DASH</span><span class="gauge-track"><span class="gauge-fill" id="dashFill"></span></span></div>
         <div class="pill" id="airWrap"><span>空気</span><span class="gauge-track"><span class="gauge-fill" id="airFill"></span></span></div>
         <div class="pill challenge" id="challengeWrap">🏆 <span id="challengeLabel"></span></div>
@@ -1238,10 +1333,17 @@ select {
       </div>
     </div>
 
+    <div id="popLayer"></div>
     <!-- ===================== ボスバー ===================== -->
     <div id="bossBar">
       <div class="boss-name" id="bossName">BOSS</div>
-      <div class="boss-track"><div id="bossFill"></div></div>
+      <div class="boss-track">
+        <div id="bossGhost"></div>
+        <div id="bossFill"></div>
+        <div class="boss-seg" id="bossSeg"></div>
+        <div class="boss-mark m1"></div>
+        <div class="boss-mark m2"></div>
+      </div>
       <div id="bossPips"></div>
     </div>
 
@@ -1323,6 +1425,7 @@ select {
           <button class="choice" data-s="35"><strong>裏四 彗星の螺旋</strong><span>螺旋の長丁場・★・レーザー</span></button>
           <button class="choice final-boss" data-s="22"><strong>裏終 極彩大魔王</strong><span>裏ボス／衝撃波・お菓子の雨</span></button>
           <button class="choice final-boss chaos-stage locked" data-s="36" id="chaosStageBtn"><strong>🔒 ？？？</strong><span>全36面をクリアすると解放</span></button>
+          <button class="choice final-boss" data-s="37"><strong>∞ 無限ミックス</strong><span>毎回ランダム生成・超ロング・★＆コンボ祭り</span></button>
         </div>
 
         <div class="actions">
@@ -1638,6 +1741,12 @@ select {
                 <div class="set-control"><button class="toggle" data-toggle="showProgress"></button><span class="toggle-text" data-toggle-text="showProgress">ON</span></div></div>
               <div class="set-row"><div class="set-label"><b>看板ヒント</b><small>ワールド内の説明。</small></div>
                 <div class="set-control"><button class="toggle" data-toggle="showSigns"></button><span class="toggle-text" data-toggle-text="showSigns">ON</span></div></div>
+              <div class="set-row"><div class="set-label"><b>HIT!ポップ文字</b><small>踏みつけ・コンボ時の大きな文字。</small></div>
+                <div class="set-control"><button class="toggle" data-toggle="popFx"></button><span class="toggle-text" data-toggle-text="popFx">OFF</span></div></div>
+              <div class="set-row"><div class="set-label"><b>コンボゲージ</b><small>左上のCOMBO表示。</small></div>
+                <div class="set-control"><button class="toggle" data-toggle="comboHud"></button><span class="toggle-text" data-toggle-text="comboHud">ON</span></div></div>
+              <div class="set-row"><div class="set-label"><b>ゲージの派手アニメ</b><small>OFFで虹の流れ・光る動きを止める。</small></div>
+                <div class="set-control"><button class="toggle" data-toggle="gaugeFx"></button><span class="toggle-text" data-toggle-text="gaugeFx">ON</span></div></div>
               <div class="set-row"><div class="set-label"><b>トースト通知</b><small>上部のお知らせ。</small></div>
                 <div class="set-control"><button class="toggle" data-toggle="showToast"></button><span class="toggle-text" data-toggle-text="showToast">ON</span></div></div>
               <div class="set-row"><div class="set-label"><b>実績ポップアップ</b><small>解除時の通知。</small></div>
@@ -2134,6 +2243,9 @@ const SETTING_DEFS = {
   showProgress:       { type:"bool", def:true },
   showSigns:          { type:"bool", def:true },
   showToast:          { type:"bool", def:true },
+  popFx:              { type:"bool", def:false },
+  comboHud:           { type:"bool", def:true },
+  gaugeFx:            { type:"bool", def:true },
   showAchievements:   { type:"bool", def:true },
   showFps:            { type:"bool", def:false },
   showCoords:         { type:"bool", def:false },
@@ -3431,7 +3543,8 @@ const STAGES = [
   { name:"虹の彼方", theme:"candy", kind:"normal", width:8000, skyTop:"#ffc8ea", skyBot:"#fff0c0", hillA:"#ffb0d8", hillB:"#ff94c8", ground:"grass", tip:"総集編の長いコース。★で大逆転。" },
   { name:"裏三・水晶の星洞", theme:"space", kind:"normal", width:8000, lowGrav:true, skyTop:"#0f1f3d", skyBot:"#2a4a7a", hillA:"#3a5a8a", hillB:"#284470", ground:"crystal", tip:"裏：軽い重力で水晶の洞窟を駆け抜けろ！" },
   { name:"裏四・彗星の螺旋", theme:"space", kind:"normal", width:8400, lowGrav:true, skyTop:"#2a0f3d", skyBot:"#7a2a6a", hillA:"#8a3a7a", hillB:"#702868", ground:"skybrick", tip:"裏：★むてきを活かして長い螺旋を突破！" },
-  { name:"終：混沌の合成王", theme:"castle", kind:"final", width:3800, skyTop:"#14062a", skyBot:"#52206a", hillA:"#3a1c58", hillB:"#2a1244", ground:"castle", bossType:"chaos", secret:true, tip:"全ボスの力を宿した王：形態が変わるたびに攻撃も変わる！予兆を見て、光る頭を踏もう！" }
+  { name:"終：混沌の合成王", theme:"castle", kind:"final", width:7700, skyTop:"#14062a", skyBot:"#52206a", hillA:"#3a1c58", hillB:"#2a1244", ground:"castle", bossType:"chaos", secret:true, tip:"全ボスの力を宿した王：形態が変わるたびに攻撃も変わる！予兆を見て、光る頭を踏もう！" },
+  { name:"∞ 無限ミックス", theme:"candy", kind:"normal", width:30000, skyTop:"#ffc8ea", skyBot:"#fff0c0", hillA:"#ffb0d8", hillB:"#ff94c8", ground:"grass", tip:"毎回ランダム生成。コンボと★で稼ごう！" }
 ];
 
 /* ============================================================
@@ -4644,7 +4757,7 @@ function buildStage19() {
   buildBossArena(w, 2420, 3180, "castle", { topKind:"leaf" });
   addSign(w, 2000, 540, "最終決戦！\n大王は避ける・逃げる・ガードする\n青い枠＝踏めない\n黄色点線＝踏める\n地鳴りはジャンプで回避");
   w.minis.push({ x:950, y:540, w:80, h:80, hp:2, inv:0, dir:1, speed:90*E.bossSpeed, alive:true, t:0 });
-  const hp = Math.max(3, Math.round(diff.bossHp * G.bossHp()));
+  const hp = Math.max(8, Math.round(diff.bossHp * 2.6 * G.bossHp()));
   w.boss = makeBoss("acornking", 2700, hp, "どんぐり大王", 2350, 3220);
   w.boss.w = 130;
   w.bossKind = "final";
@@ -4699,20 +4812,98 @@ function buildStage21() {
 
 function buildStage36() {
   const w = blankWorld(36);
-  addGround(w, -300, 4300, 620, 160, "castle");
-  addSign(w, 150, 540, "終：混沌の合成王\n全ボスの力を宿した王！\n形態が変わるたび攻撃も変わる\n上から降る赤い影は触手の予兆\n形態チェンジ直後が踏みどき");
-  coinLine(w, 300, 575, 8, 54);
-  addPlat(w, 700, 500, 200, 30, "castle", { oneWay:true, noScale:true });
-  addPlat(w, 1000, 420, 200, 30, "cloud", { oneWay:true, noScale:true });
-  coinLine(w, 730, 460, 4, 46);
-  coinLine(w, 1030, 380, 4, 46);
-  buildBossArena(w, 1500, 3150, "castle", { topKind:"cloud" });
+
+  /* ---------- 地面（穴を挟んで5ブロック＋アリーナ） ---------- */
+  addGround(w, -300, 1300, 620, 160, "castle");   /* 導入 */
+  addGround(w, 1500, 800, 620, 160, "castle");    /* 氷と鉄球 */
+  addGround(w, 2700, 900, 620, 160, "castle");    /* 工場 */
+  addGround(w, 4100, 3500, 620, 160, "castle");   /* 探照灯＋ボス部屋 */
+
+  /* ---------- ① 導入：基本アクション ---------- */
+  addSign(w, 150, 540, "終：混沌の合成王\n全コースの仕掛けが総出演！\n奥にいるのは全ボスの力を宿した王\n形態が変わるたび攻撃も変わる");
+  coinLine(w, 300, 575, 6, 54);
   addFoe(w, 600, 590, 450, 900, "snail");
-  const hp = Math.max(8, Math.round(22 * diff.midHpMul * G.bossHp()));
-  w.boss = makeBoss("chaos", 2300, hp, "混沌の合成王 ケイオス・クラーケン", 1450, 3200);
+  bonusSpring(w, 760, "castle");
+  addPlat(w, 1000, 500, 120, 26, "castle", { oneWay:true });
+
+  /* 動く足場の渡り（水の穴） */
+  w.waters.push({ x:1000, y:640, w:500, h:80, type:"water" });
+  addPlat(w, 1060, 540, 130, 26, "castle", { oneWay:true, moving:true, rangeX:110, speed:1.0, phase:0 });
+  addPlat(w, 1280, 500, 130, 26, "castle", { oneWay:true, moving:true, rangeY:70, speed:1.2, phase:1.4 });
+  coinArc(w, 1070, 500, 5, 60, 40);
+
+  /* ---------- ② 氷の通路：ツララ・鉄球・トゲ ---------- */
+  for (const ix of [1640, 1860, 2080]) {
+    w.icicles.push({ x:ix, y:120, baseY:120, vy:0, state:0, t:Math.random()*2, period:3.6*E.hazardPeriodSafe });
+  }
+  w.orbs.push({ cx:1900, cy:470, radius:115, angle:0, speed:1.4*E.enemySpeed, n:2 });
+  addSpike(w, 1740, 596, 80);
+  addPlat(w, 1700, 520, 160, 26, "castle", { oneWay:true });
+  addFoe(w, 2150, 578, 2000, 2250, "spiker");
+  coinLine(w, 1560, 575, 3, 54);
+  coinLine(w, 1720, 480, 3, 46);
+
+  /* 点滅する浮遊石の連続（雷つき） */
+  addFloatStone(w, 2330, 520, 120, 0);
+  addFloatStone(w, 2470, 460, 120, .6);
+  addFloatStone(w, 2600, 520, 120, 1.2);
+  addLightning(w, 2400, 3.4, 0);
+  addLightning(w, 2560, 3.4, 1.6);
+  coinArc(w, 2340, 470, 5, 60, 40);
+
+  /* ---------- ③ 工場：プレス・レーザー・歯車 ---------- */
+  for (const px of [2800, 3020]) {
+    w.presses.push({ x:px, y:140, w:110, h:60, baseY:140, state:0, t:Math.random()*2, period:3*E.hazardPeriodSafe, vy:0 });
+  }
+  for (const lx of [3200, 3340]) {
+    w.lasers.push({ x:lx, y:300, w:14, h:320, period:3.2*E.hazardPeriodSafe, offset:Math.random()*2, warn:false, on:false });
+  }
+  w.gears.push({ x:3500, y:500, r:64, angle:0, speed:2*E.enemySpeed });
+  addFoe(w, 2900, 586, 2800, 3100, "turtle");
+  coinLine(w, 2750, 575, 4, 54);
+  coinLine(w, 3150, 575, 4, 54);
+
+  /* 毒の沼＋動く島（上昇気流で空へ） */
+  w.waters.push({ x:3600, y:610, w:500, h:110, type:"poison" });
+  addPlat(w, 3640, 540, 110, 26, "castle", { oneWay:true, moving:true, rangeX:90, speed:1.1, phase:.5 });
+  addPlat(w, 3850, 480, 110, 26, "castle", { oneWay:true, moving:true, rangeY:80, speed:1.3, phase:2 });
+  addPlat(w, 3980, 540, 100, 26, "castle", { oneWay:true });
+  coinArc(w, 3650, 490, 6, 60, 50);
+
+  /* ---------- ④ 探照灯と風車の広場 ---------- */
+  for (const sx of [4350, 4700]) {
+    w.searchlights.push({ x:sx, y:120, angle:0, speed:.9*E.enemySpeed, range:1.1, len:520, lock:null });
+  }
+  w.windmills.push({ x:4950, y:380, radius:92, angle:0, speed:1*E.enemySpeed });
+  addFoe(w, 4450, 330, 4300, 4750, "bat");
+  addFoe(w, 5100, 400, 4950, 5250, "bee");
+  addPlat(w, 4500, 480, 150, 26, "castle", { oneWay:true });
+  coinLine(w, 4520, 440, 3, 46);
+  coinLine(w, 4250, 575, 4, 54);
+  coinLine(w, 4750, 575, 4, 54);
+
+  /* ---------- ⑤ ボス部屋 ---------- */
+  addSign(w, 5350, 540, "ここから先は王の間！\n上から降る赤い影は触手の予兆\n形態チェンジ直後が踏みどき\n足場とバネを使って頭を狙え！");
+  const AL = 5700, AR = 7100;
+  buildBossArena(w, AL, AR, "castle", { topKind:"cloud" });
+  addPlat(w, AL + 330, 255, 170, 26, "cloud", { oneWay:true, noScale:true, moving:true, rangeX:140, speed:.9, phase:0 });
+  addPlat(w, AR - 500, 255, 170, 26, "cloud", { oneWay:true, noScale:true, moving:true, rangeX:140, speed:.9, phase:1.6 });
+  addSpring(w, AL + 110, 594);
+  addSpring(w, AR - 160, 594);
+  coinLine(w, AL + 350, 215, 3, 46);
+  coinLine(w, AR - 480, 215, 3, 46);
+
+  const hp = Math.max(24, Math.round(80 * diff.midHpMul * G.bossHp()));
+  w.boss = makeBoss("chaos", (AL + AR) / 2, hp, "混沌の合成王 ケイオス・クラーケン", AL - 50, AR + 100);
   w.bossKind = "final";
-  addCp(w, 200);
-  addCp(w, 1350);
+
+  /* チェックポイント */
+  addCp(w, 900);
+  addCp(w, 1600);
+  addCp(w, 2750);
+  addCp(w, 4150);
+  addCp(w, 5300);
+
   decorate(w, 3600);
   return w;
 }
@@ -5068,8 +5259,17 @@ const NEWC = [
     pieces:["flat","spring","orbblade","gap2","movers","laser","updraft","float","blink","orbthunder","press","gap","lightning","orbfire","stairs"] }
 ];
 
-function buildNew(idx) {
-  const o = NEWC[idx - 23];
+function makeEndlessO() {
+  const R = (a) => a[Math.floor(Math.random()*a.length)];
+  const pool = ["gap","gap2","movers","stairs","spikes","wall","spring","sink","blink","belt","wind","ice","vine","icicle","press","laser","lightning","geyser","gear","orbfire","orbblade","orbthunder","windmill","quick","cactus","spore","bigmush","searchlight","updraft","float"];
+  const pieces = [];
+  for (let i = 0; i < 70; i++) { pieces.push("flat"); pieces.push(R(pool)); if (i % 3 === 2) pieces.push(R(pool)); }
+  return { pk:R(["wood","night","stone","ice","sandstone","skybrick","mushcap","metal","cloud","crystal"]), len:30000,
+    liq:R([null,"water","lava","poison"]), foes:["snail","bee","bat","turtle","spiker"], stars:true, light:Math.random()<.3, steam:true,
+    sign:"∞ 無限ミックス\n毎回ちがうコース！\nコンボをつないで★を狙え", pieces };
+}
+function buildNew(idx, oo) {
+  const o = oo || NEWC[idx - 23];
   const w = blankWorld(idx);
   const r = rng(idx * 7919 + 13);
   const g = w.meta.ground;
@@ -5111,7 +5311,8 @@ const BUILDERS = [
   buildStage15, buildStage16, buildStage17, buildStage18, buildStage19,
   buildStage20, buildStage21, buildStage22,
   ...Array.from({ length:13 }, (_, k) => () => buildNew(23 + k)),
-  buildStage36
+  buildStage36,
+  () => buildNew(37, makeEndlessO())
 ];
 
 /* ============================================================
@@ -5404,7 +5605,7 @@ function stageClear() {
   checkAchievements();
   writeStats();
 
-  const isLast = mode === "rush" ? rushIdx >= RUSH.length - 1 : (world.idx === 22 || world.idx === 36);
+  const isLast = mode === "rush" ? rushIdx >= RUSH.length - 1 : (world.idx === 22 || world.idx === 36 || world.idx === 37);
   const chaosUnlocked = mode !== "rush" && world.idx !== 36 && !hadAll && allStagesCleared();
   const kind = world.meta.kind;
   if (mode === "rush") { rushHearts = Math.min(E.hearts, hearts + 1); try { if (isLast) localStorage.removeItem("ghg_rush"); else localStorage.setItem("ghg_rush", JSON.stringify({ idx:rushIdx + 1, hearts:rushHearts })); } catch (e) {} }
@@ -5445,8 +5646,25 @@ function stageClear() {
   ui.chalWrap.style.display = "none";
 }
 
+function popText(t){
+  if(!S.popFx) return;
+  const L=document.getElementById("popLayer"); if(!L) return;
+  const d=document.createElement("div"); d.className="pop"; d.textContent=t;
+  d.style.left=(40+Math.random()*20)+"%"; L.appendChild(d); setTimeout(()=>d.remove(),950);
+}
+function rainbowBurst(x,y,n){
+  if(!S.popFx) n=Math.round(n*.35);
+  const c=["#ff1744","#ff9100","#ffea00","#00e676","#00b0ff","#d500f9"];
+  for(let i=0;i<6;i++) burst(x,y,c[i],Math.round(n/6),1.4);
+}
 function updateHud() {
   if (!world) return;
+  { const cw=document.getElementById("comboWrap");
+    if(cw && !S.comboHud){ cw.classList.remove("on"); } else
+    if(cw){ const on=combo>=2;
+      cw.classList.toggle("on",on); cw.classList.toggle("hot",combo>=20);
+      if(on){ document.getElementById("comboNum").textContent=combo;
+        document.getElementById("comboFill").style.width=(clamp(comboT/2.2,0,1)*100)+"%"; } } }
   const kind = world.meta.kind;
   const tag = kind === "mini" ? "【小ボス】" : kind === "mid" ? "【中ボス】" : kind === "final" ? "【最終】" : "";
   ui.stage.textContent = "STAGE " + (world.idx+1) + " " + tag + world.meta.name;
@@ -7017,6 +7235,7 @@ function updateBoss(dt) {
 
   bossStompCheck(b);
 
+  ui.bossBar.classList.remove("ph1","ph2","ph3"); ui.bossBar.classList.add("ph" + b.phase);
   ui.bossFill.style.width = (Math.max(0, b.hp)/b.maxHp*100) + "%";
   ui.bossPips.textContent = "HP " + Math.max(0, b.hp) + " / " + b.maxHp + " ・ フェーズ " + b.phase;
 }
@@ -7132,7 +7351,13 @@ function bossStompCheck(b) {
     addShake(6);
     burst(b.x + b.w/2, head.y, "#ffe477", 24, 1);
     sfxBossHit();
+    combo += 5; comboT = 2.2;
+    popText(["HIT!","NICE!","GREAT!","SUPER!!"][Math.min(3, b.phase)] + (b.hp > 0 ? "  あと" + b.hp : ""));
+    rainbowBurst(b.x + b.w/2, head.y, 48);
+    screenFlash = Math.max(screenFlash, S.popFx ? .4*G.flash() : 0);
+    ui.bossBar.classList.remove("hit"); void ui.bossBar.offsetWidth; ui.bossBar.classList.add("hit");
     if (b.hp <= 0) {
+      popText("K.O.!!!"); rainbowBurst(b.x + b.w/2, b.y + b.h/2, 120); addShake(14);
       b.defeated = true;
       b.state = "dead";
       world.roar = null;
@@ -8644,7 +8869,7 @@ function updateCoins() {
       combo++; comboT = 2.2;
       if (mode === "ta") taT += 1;
       if (combo % 10 === 0) {
-        showToast("🌈 コンボ " + combo + "！", 1.2);
+        showToast("🌈 コンボ " + combo + "！", 1.2); popText("COMBO x" + combo + "!"); rainbowBurst(player.x+17, player.y, 36); screenFlash = Math.max(screenFlash, S.popFx ? .25*G.flash() : 0);
         burst(player.x + 17, player.y, "#ff9ad0", 24, 1.1);
         tone(900 + combo*8, .12, "triangle", .04);
         if (combo % 30 === 0) starT = Math.max(starT, 5);
@@ -12284,6 +12509,7 @@ function applyVisualSettings() {
   ui.hintLabel.textContent = S.dashEnabled ? "P:ポーズ / O:設定 / X:ダッシュ" : "P:ポーズ / O:設定";
   document.body.classList.toggle("cb-mode", S.colorBlindMode);
   document.body.classList.toggle("reduce-motion", S.reduceMotion);
+  document.body.classList.toggle("calm-gauge", !S.gaugeFx);
   document.documentElement.style.setProperty("--font-scale", S.fontScale / 100);
 }
 
