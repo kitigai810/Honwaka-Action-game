@@ -1,9 +1,20 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
+<head><script>(function(){if(window.__fpShim)return;window.__fpShim=1;var pend={},n=0;
+function ask(a,m){return new Promise(function(res,rej){var id=++n;pend[id]={res:res,rej:rej};parent.postMessage({t:"pickfile",id:id,accept:a||"",multiple:!!m},"*")})}
+addEventListener("message",function(e){if(e.source!==parent)return;var d=e.data;if(!d||d.t!=="picked")return;var p=pend[d.id];if(!p)return;delete pend[d.id];d.files?p.res(d.files):p.rej(new DOMException("cancelled","AbortError"))});
+function pickInto(el){ask(el.accept,el.multiple).then(function(fs){var dt=new DataTransfer();fs.forEach(function(f){dt.items.add(f)});el.files=dt.files;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}).catch(function(){})}
+var oc=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==="file"){pickInto(this);return}return oc.call(this)};
+document.addEventListener("click",function(e){var el=e.target;if(el instanceof HTMLInputElement&&el.type==="file"){e.preventDefault();pickInto(el)}},true);
+window.showOpenFilePicker=function(o){var t=(o&&o.types)||[],acc=[];t.forEach(function(x){Object.keys(x.accept||{}).forEach(function(m){acc.push(m);[].concat(x.accept[m]).forEach(function(s){acc.push(s)})})});
+return ask(acc.join(","),!!(o&&o.multiple)).then(function(fs){return fs.map(function(f){return{kind:"file",name:f.name,getFile:function(){return Promise.resolve(f)}}})})};
+})();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>GREEN HOP GRAND ULTIMATE — 20 STAGES / FULL SYSTEM</title>
+<title>GREEN HOP GRAND ULTIMATE v4 — 36 STAGES / FULL SYSTEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    CSS SECTION 01: デザイントークン
@@ -63,9 +74,75 @@ html, body {
   background:
     radial-gradient(circle at 18% 12%, rgba(255,255,255,.75), transparent 26%),
     linear-gradient(#bdf1ff 0%, #e8ffd4 68%, #fff4bf 100%);
-  font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
   color: var(--ink);
 }
+
+h1, h2, .btn-main, .btn-sub, .choice strong {
+  font-family: "Mochiy Pop One", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  letter-spacing: .02em;
+}
+h1 { font-weight: 400; }
+h2 { font-weight: 400; }
+
+.ver-pill {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--gold), #ffb83d);
+  color: #7a4a00;
+  font-size: .5em;
+  text-shadow: none;
+  box-shadow: 0 3px 0 rgba(160,100,0,.25), inset 0 0 0 2px rgba(255,255,255,.7);
+}
+
+.cl-list { display: grid; gap: 12px; margin: 10px 0; text-align: left; }
+.cl-card {
+  position: relative;
+  padding: 12px 14px 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: 0 6px 0 rgba(93,151,69,.2), inset 0 0 0 2px rgba(255,255,255,.85);
+  border-left: 8px solid var(--leaf);
+}
+.cl-card.latest { border-left-color: var(--gold); }
+.cl-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.cl-ver {
+  font-family: "Mochiy Pop One", "Zen Maru Gothic", sans-serif;
+  font-size: calc(20px * var(--font-scale));
+  color: var(--leaf-dark);
+}
+.cl-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: calc(10.5px * var(--font-scale));
+  font-weight: 900;
+}
+.cl-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.cl-card li {
+  font-size: calc(12.5px * var(--font-scale));
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.cl-tag {
+  display: inline-block;
+  min-width: 3.2em;
+  margin-right: 6px;
+  padding: 0 7px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: .85em;
+  font-weight: 900;
+  color: #fff;
+  background: var(--leaf-dark);
+}
+.cl-tag.fix { background: #e2894a; }
+.cl-tag.add { background: #4a9ad8; }
+.cl-note { margin-top: 8px; font-size: calc(11px * var(--font-scale)); opacity: .75; font-weight: 700; }
 
 #wrap {
   position: relative;
@@ -1177,8 +1254,8 @@ select {
     <!-- ===================== メニュー ===================== -->
     <div id="menu" class="overlay">
       <div class="panel">
-        <h1>GREEN HOP GRAND ULTIMATE<br>— 20 STAGES / FULL SYSTEM —</h1>
-        <p class="lead">草原から大王城まで20の旅路。小ボス4体・中ボス4体・最終ボス。
+        <h1>GREEN HOP GRAND ULTIMATE <span class="ver-pill">v4</span><br>— 36 STAGES / FULL SYSTEM —</h1>
+        <p class="lead">草原から大王城まで31面の旅路＋裏5面。小ボス4体・中ボス4体・最終ボス。
 実績32種・チャレンジ8種・ゴーストリプレイ・統計・キーコンフィグを搭載。
 危険には全部予兆があります。既定設定なら従来とまったく同じ操作性です。</p>
 
@@ -1199,7 +1276,7 @@ select {
 
         <div class="suggest-box" id="suggestBox"></div>
 
-        <h2>ステージ選択（全20面）</h2>
+        <h2>ステージ選択（全36面）</h2>
         <div class="grid5" id="stageBox">
           <button class="choice" data-s="0"><strong>1 草原</strong><span>基本・バネ・押し箱・壁キック</span></button>
           <button class="choice" data-s="1"><strong>2 洞窟</strong><span>暗闇・水晶灯・ツタ・点滅床</span></button>
@@ -1220,13 +1297,33 @@ select {
           <button class="choice" data-s="16"><strong>17 天空城</strong><span>浮遊石・雷球・天の橋</span></button>
           <button class="choice mid-boss" data-s="17"><strong>18 中ボス</strong><span>雷雲ドラゴン／落雷・突風</span></button>
           <button class="choice mid-boss" data-s="18"><strong>19 胞子母樹</strong><span>キノコ・胞子・跳ね床</span></button>
-          <button class="choice final-boss" data-s="19"><strong>20 大王城</strong><span>前哨戦＋4フェーズ最終ボス</span></button>
+          <button class="choice" data-s="23"><strong>20 ひまわり丘</strong><span>バネと動く足場で空の道を渡ろう。</span></button>
+          <button class="choice" data-s="24"><strong>21 紅葉の渓谷</strong><span>谷風と沈む足場に注意。</span></button>
+          <button class="choice" data-s="25"><strong>22 夜光の都</strong><span>サーチライトとレーザーの都市。</span></button>
+          <button class="choice" data-s="26"><strong>23 灼熱火山</strong><span>溶岩と火球の火山地帯。</span></button>
+          <button class="choice" data-s="27"><strong>24 吹雪の雪原</strong><span>滑る氷とツララの雪原。</span></button>
+          <button class="choice" data-s="28"><strong>25 珊瑚の海底神殿</strong><span>泡で空気を回復しながら進もう。</span></button>
+          <button class="choice" data-s="29"><strong>26 蜃気楼の砂丘</strong><span>流砂と砂嵐の砂丘。</span></button>
+          <button class="choice" data-s="30"><strong>27 浮遊する空中庭園</strong><span>浮遊石と上昇気流の庭園。</span></button>
+          <button class="choice" data-s="31"><strong>28 胞子の幻想森</strong><span>大キノコで高く跳ぼう。</span></button>
+          <button class="choice" data-s="32"><strong>29 歯車の時計塔</strong><span>歯車・プレス・レーザーの塔。</span></button>
+          <button class="choice" data-s="33"><strong>30 虹の彼方</strong><span>総集編の長いコース。★で大逆転。</span></button>
+          <button class="choice final-boss" data-s="19"><strong>31 大王城</strong><span>前哨戦＋4フェーズ最終ボス</span></button>
+          <button class="choice" data-s="20"><strong>裏一 銀河回廊</strong><span>低重力・★むてき・コンボ</span></button>
+          <button class="choice" data-s="21"><strong>裏二 菓子の城</strong><span>バネ・コイン祭り・★</span></button>
+          <button class="choice" data-s="34"><strong>裏三 水晶の星洞</strong><span>軽重力・水晶の洞窟・雷球・探照灯</span></button>
+          <button class="choice" data-s="35"><strong>裏四 彗星の螺旋</strong><span>螺旋の長丁場・★・レーザー</span></button>
+          <button class="choice final-boss" data-s="22"><strong>裏終 極彩大魔王</strong><span>裏ボス／衝撃波・お菓子の雨</span></button>
         </div>
 
         <div class="actions">
           <button class="btn-main" id="startBtn">スタート</button>
+          <button class="btn-sub" id="rushBtn">👑 ボスラッシュ</button>
+          <button class="btn-sub" id="taBtn">⏱ タイムアタック</button>
+          <button class="btn-sub" id="skinBtn">🎨 見た目</button>
           <button class="btn-sub" id="openSettingsBtn">⚙ 設定</button>
           <button class="btn-sub" id="openAchieveBtn">🏅 実績</button>
+          <button class="btn-sub" id="openChangelogBtn">📝 更新履歴</button>
           <button class="btn-sub" id="openStatsBtn">📊 統計</button>
           <button class="btn-sub" id="openChallengeBtn">🏆 チャレンジ</button>
           <button class="btn-sub" id="fullBtn">fullscreen</button>
@@ -1678,6 +1775,33 @@ select {
       </div>
     </div>
 
+    <!-- ===================== 更新履歴 ===================== -->
+    <div id="changelogOv" class="overlay" style="display:none;">
+      <div class="panel">
+        <h1 style="font-size:clamp(22px,3.4vw,34px);">📝 更新履歴</h1>
+        <div class="cl-list">
+          <div class="cl-card latest">
+            <div class="cl-head"><span class="cl-ver">v4</span><span class="cl-badge">NEW</span></div>
+            <ul>
+              <li><span class="cl-tag add">変更</span>フォントを一新：見出し・ボタン・ステージ名は「Mochiy Pop One」、本文は「Zen Maru Gothic」</li>
+              <li><span class="cl-tag add">変更</span>ゲーム画面（キャンバス内）の文字も同じフォントに統一</li>
+              <li><span class="cl-tag fix">修正</span>タイトルの「20 STAGES」を実際の36面に合わせて「36 STAGES」に修正</li>
+              <li><span class="cl-tag add">追加</span>この「更新履歴」画面を追加</li>
+            </ul>
+            <div class="cl-note">※ フォントはオンライン時にGoogle Fontsから読み込みます。オフラインでは端末の丸ゴシックで表示されます。</div>
+          </div>
+          <div class="cl-card">
+            <div class="cl-head"><span class="cl-ver">v3</span></div>
+            <ul>
+              <li><span class="cl-tag">内容</span>ステージ36面（本編31面＋裏5面）、小ボス・中ボス・最終ボス、ボスラッシュ</li>
+              <li><span class="cl-tag">内容</span>実績・チャレンジ・ゴースト・統計・キーコンフィグ</li>
+            </ul>
+          </div>
+        </div>
+        <div class="actions"><button class="btn-main" id="closeChangelogBtn">✔ 閉じる</button></div>
+      </div>
+    </div>
+
     <!-- ===================== 実績 ===================== -->
     <div id="achieveOv" class="overlay" style="display:none;">
       <div class="panel">
@@ -1865,6 +1989,7 @@ const ui = {
   over: $("overOv"),
   settings: $("settingsOv"),
   achieve: $("achieveOv"),
+  changelog: $("changelogOv"),
   stats: $("statsOv"),
   challenge: $("challengeOv"),
   toast: $("toast"),
@@ -3267,7 +3392,23 @@ const STAGES = [
   { name:"天空の白亜城", theme:"skycastle", kind:"normal", width:8600, skyTop:"#cfe8ff", skyBot:"#f8f4ff", hillA:"#b8d0e8", hillB:"#98b0d0", ground:"skybrick", tip:"天空城：浮遊石は周期で消える。天の橋は細い！" },
   { name:"中ボス：雷雲ドラゴン", theme:"storm", kind:"mid", width:3600, skyTop:"#252b48", skyBot:"#414870", hillA:"#333a60", hillB:"#252b48", ground:"stormcloud", bossType:"stormdragon", tip:"中ボス：落雷は光る柱が予兆。突風は矢印と逆に走ろう。" },
   { name:"中ボス：胞子母樹", theme:"mushroom", kind:"mid", width:3400, skyTop:"#3f3055", skyBot:"#6a4c78", hillA:"#4e3c64", hillB:"#3a2c4e", ground:"mycel", bossType:"sporemother", tip:"中ボス：キノコで高く跳んで頭を踏む。胞子雲は視界だけ。" },
-  { name:"どんぐり大王城", theme:"castle", kind:"final", width:3600, skyTop:"#ffd9a8", skyBot:"#ffeec0", hillA:"#9ccb72", hillB:"#63a95f", ground:"castle", bossType:"acornking", tip:"最終決戦：青い枠はガード。黄色点線を踏もう！" }
+  { name:"どんぐり大王城", theme:"castle", kind:"final", width:3600, skyTop:"#ffd9a8", skyBot:"#ffeec0", hillA:"#9ccb72", hillB:"#63a95f", ground:"castle", bossType:"acornking", tip:"最終決戦：青い枠はガード。黄色点線を踏もう！" },
+  { name:"裏一・星降る銀河回廊", theme:"space", kind:"normal", width:7600, lowGrav:true, skyTop:"#1a0f3d", skyBot:"#4a2a7a", hillA:"#5a3a8a", hillB:"#3d2870", ground:"skybrick", tip:"裏：重力が軽い！★でむてき。コインを続けて取るとコンボ！" },
+  { name:"裏二・極彩菓子の城", theme:"candy", kind:"normal", width:7600, skyTop:"#ffc8ea", skyBot:"#fff0c0", hillA:"#ffb0d8", hillB:"#ff94c8", ground:"grass", tip:"裏：バネで空の★をねらえ！コイン連続でコンボ！" },
+  { name:"裏終・極彩大魔王", theme:"candy", kind:"mid", width:3600, skyTop:"#ffb0e0", skyBot:"#ffe0a0", hillA:"#ff9ccc", hillB:"#e880b8", ground:"grass", bossType:"rainbowking", tip:"裏ボス：着地の衝撃波はジャンプで越え、目を回したら頭を踏もう！" },
+  { name:"ひまわり丘", theme:"meadow", kind:"normal", width:8000, skyTop:"#aeeeff", skyBot:"#f7ffd2", hillA:"#a6df78", hillB:"#79c866", ground:"grass", tip:"バネと動く足場で空の道を渡ろう。" },
+  { name:"紅葉の渓谷", theme:"sky", kind:"normal", width:8000, skyTop:"#ffd9b0", skyBot:"#fff0d0", hillA:"#e8a060", hillB:"#c87848", ground:"grass", tip:"谷風と沈む足場に注意。" },
+  { name:"夜光の都", theme:"night", kind:"normal", width:8000, skyTop:"#1b2038", skyBot:"#3a3f5c", hillA:"#2a2f48", hillB:"#20253c", ground:"night", tip:"サーチライトとレーザーの都市。" },
+  { name:"灼熱火山", theme:"fort", kind:"normal", width:8000, skyTop:"#3a2f45", skyBot:"#6b4a52", hillA:"#4a3f45", hillB:"#3a3038", ground:"basalt", tip:"溶岩と火球の火山地帯。" },
+  { name:"吹雪の雪原", theme:"glacier", kind:"normal", width:8000, skyTop:"#cfeeff", skyBot:"#eefaff", hillA:"#bcdcec", hillB:"#9cc4dc", ground:"ice", tip:"滑る氷とツララの雪原。" },
+  { name:"珊瑚の海底神殿", theme:"deepsea", kind:"normal", width:8000,underwater:true, skyTop:"#0d3550", skyBot:"#1a5a78", hillA:"#155066", hillB:"#0f3d52", ground:"seabed", tip:"泡で空気を回復しながら進もう。" },
+  { name:"蜃気楼の砂丘", theme:"desert", kind:"normal", width:8000, skyTop:"#ffd9a0", skyBot:"#fff0c8", hillA:"#e8c88a", hillB:"#c8a868", ground:"sand", tip:"流砂と砂嵐の砂丘。" },
+  { name:"浮遊する空中庭園", theme:"skycastle", kind:"normal", width:8000, skyTop:"#cfe8ff", skyBot:"#f8f4ff", hillA:"#b8d0e8", hillB:"#98b0d0", ground:"skybrick", tip:"浮遊石と上昇気流の庭園。" },
+  { name:"胞子の幻想森", theme:"mushroom", kind:"normal", width:8000, skyTop:"#3f3055", skyBot:"#6a4c78", hillA:"#4e3c64", hillB:"#3a2c4e", ground:"mycel", tip:"大キノコで高く跳ぼう。" },
+  { name:"歯車の時計塔", theme:"factory", kind:"normal", width:8000, skyTop:"#b8c4d0", skyBot:"#e2e8ee", hillA:"#8a94a2", hillB:"#6a7482", ground:"metal", tip:"歯車・プレス・レーザーの塔。" },
+  { name:"虹の彼方", theme:"candy", kind:"normal", width:8000, skyTop:"#ffc8ea", skyBot:"#fff0c0", hillA:"#ffb0d8", hillB:"#ff94c8", ground:"grass", tip:"総集編の長いコース。★で大逆転。" },
+  { name:"裏三・水晶の星洞", theme:"space", kind:"normal", width:8000, lowGrav:true, skyTop:"#0f1f3d", skyBot:"#2a4a7a", hillA:"#3a5a8a", hillB:"#284470", ground:"crystal", tip:"裏：軽い重力で水晶の洞窟を駆け抜けろ！" },
+  { name:"裏四・彗星の螺旋", theme:"space", kind:"normal", width:8400, lowGrav:true, skyTop:"#2a0f3d", skyBot:"#7a2a6a", hillA:"#8a3a7a", hillB:"#702868", ground:"skybrick", tip:"裏：★むてきを活かして長い螺旋を突破！" }
 ];
 
 /* ============================================================
@@ -3401,6 +3542,10 @@ function addSpike(w, x, y, sw) {
   w.spikes.push({ x:x, y:y, w:sw, h:24 });
 }
 
+function addStar(w, x, y) {
+  (w.stars = w.stars || []).push({ x:x, y:y, taken:false });
+}
+
 function addSpring(w, x, y) {
   w.springs.push({ x:x, y:y, w:56, h:26, squish:0 });
 }
@@ -3471,6 +3616,7 @@ function addChargeFloor(w, x, y, ww, phase) {
 function decorate(w, seed) {
   const r = rng(seed);
   const th = w.meta.theme;
+  if (th === "space") return;
   for (let x = -100; x < w.width; x += 80 + r()*90) {
     if (th === "cave") {
       if (r() > .6) w.decos.push({ type:"stalag", x:x, y:620, size:.6+r()*.8, sway:r()*7 });
@@ -4486,11 +4632,442 @@ function buildStage19() {
   return w;
 }
 
+function buildStage20() {
+  const w = blankWorld(20);
+  addGround(w, -300, 1200, 620, 160, "grass");
+  addSign(w, 150, 540, "裏一：星降る銀河回廊\n重力が軽い！ふわっと高く跳べる\n★を取ると8秒間むてき＆体当たり！\nコインを続けて取るとコンボ！");
+  for (let i = 0; i < 16; i++) {
+    const x = 1100 + i*270, y = 470 - ((i*97) % 100);
+    addPlat(w, x, y, 220, 26, i % 3 ? "cloud" : "crystal", { oneWay:true, noScale:true });
+    coinLine(w, x+20, y-48, 4, 40);
+    if (i % 5 === 3) addStar(w, x+95, y-80);
+    if (i % 4 === 0) addCp(w, x+100, y-60);
+    if (i % 4 === 1) addSpring(w, x+70, y-26);
+    if (i % 6 === 4) addFoe(w, x+60, y-50, x, x+190, "bat");
+  }
+  addGround(w, 5600, 1900, 620, 160, "grass");
+  coinLine(w, 5750, 575, 8, 54);
+  addCp(w, 600);
+  addCp(w, 5750);
+  w.goal = { x:7300, y:455, w:86, h:165 };
+  decorate(w, 2001);
+  return w;
+}
+
+function buildStage21() {
+  const w = blankWorld(21);
+  addGround(w, -300, 7900, 620, 160, "grass");
+  addSign(w, 150, 540, "裏二：極彩菓子の城\nバネで空の足場と★をねらおう！\nコインを連続で取ってコンボを稼ごう");
+  for (let i = 0; i < 12; i++) {
+    const x = 700 + i*520, py = 380 - (i % 3)*50;
+    addSpring(w, x, 594);
+    addPlat(w, x+100, py, 200, 26, "cloud", { oneWay:true, noScale:true });
+    coinLine(w, x+120, py-50, 5, 36);
+    if (i % 4 === 1) addStar(w, x+200, py-110);
+    addFoe(w, x+300, i % 2 ? 586 : 590, x+220, x+460, i % 2 ? "turtle" : "snail");
+    if (i % 3 === 2) addSpike(w, x+400, 596, 60);
+  }
+  coinLine(w, 6900, 575, 8, 54);
+  autoCheckpoints(w, 7200);
+  w.goal = { x:7300, y:455, w:86, h:165 };
+  decorate(w, 2101);
+  return w;
+}
+
+function buildStage22() {
+  const w = blankWorld(22);
+  addGround(w, -300, 3800, 620, 160, "grass");
+  addSign(w, 150, 540, "裏終：極彩大魔王\nジャンプの着地で衝撃波！\nお菓子の雨は影が予兆\n目を回したら頭を踏もう");
+  coinLine(w, 300, 575, 8, 54);
+  addStar(w, 900, 540);
+  buildBossArena(w, 1500, 2700, "cloud", { topKind:"leaf" });
+  addStar(w, 1520, 290);
+  addFoe(w, 800, 590, 600, 1100, "snail");
+  const hp = Math.max(2, Math.round(10 * diff.midHpMul * G.bossHp()));
+  w.boss = makeBoss("rainbowking", 2100, hp, "極彩大魔王", 1450, 2750);
+  w.bossKind = "mid";
+  addCp(w, 200);
+  addCp(w, 1300);
+  decorate(w, 2201);
+  return w;
+}
+
+/* ============================================================
+   新コース生成（ピース組み合わせ方式）
+============================================================ */
+const FY = { snail:590, spiker:578, turtle:586, scarab:588, bat:330, bee:400, fish:480 };
+const NOGROUND = new Set(["gap","gap2","movers","sink","quick","float"]);
+
+function foeAt(w, o, r, a, b) {
+  const t = o.foes[Math.floor(r() * o.foes.length)];
+  addFoe(w, (a + b) / 2, FY[t], a, b, t);
+}
+
+function liqAt(w, o, x, L) {
+  if (!o.liq) return;
+  const poison = o.liq === "poison";
+  w.waters.push({ x:x, y:poison ? 610 : 640, w:L, h:poison ? 110 : 80, type:o.liq });
+}
+
+function orbPiece(w, x, r, o, g, pk, ex) {
+  const L = 840;
+  addGround(w, x, L, 620, 160, g);
+  const o2 = { cx:x + 420, cy:470, radius:115, angle:r() * 6, speed:(r() > .5 ? 1.4 : -1.5) * E.enemySpeed, n:2 };
+  Object.assign(o2, ex);
+  w.orbs.push(o2);
+  addPlat(w, x + 270, 560, 120, 26, pk, { oneWay:true });
+  addPlat(w, x + 570, 560, 120, 26, pk, { oneWay:true });
+  coinLine(w, x + 290, 522, 2, 60);
+  coinLine(w, x + 590, 522, 2, 60);
+  return x + L;
+}
+
+const PIECES = {
+  flat(w, x, r, o, g, pk) {
+    const L = 640 + Math.floor(r() * 160);
+    addGround(w, x, L, 620, 160, g);
+    coinLine(w, x + 120, 575, 4, 54);
+    foeAt(w, o, r, x + 60, x + L - 60);
+    return x + L;
+  },
+  gap(w, x, r, o, g, pk) {
+    const L = 230;
+    liqAt(w, o, x, L);
+    addPlat(w, x + 40, 560, 150, 30, pk, { oneWay:true });
+    coinArc(w, x + 50, 540, 4, 40, 26);
+    return x + L;
+  },
+  gap2(w, x, r, o, g, pk) {
+    const L = 400;
+    liqAt(w, o, x, L);
+    addPlat(w, x + 30, 560, 130, 28, pk, { oneWay:true });
+    addPlat(w, x + 240, 510, 130, 28, pk, { oneWay:true });
+    coinLine(w, x + 40, 520, 3, 40);
+    coinLine(w, x + 250, 470, 3, 40);
+    return x + L;
+  },
+  movers(w, x, r, o, g, pk) {
+    const L = 620;
+    liqAt(w, o, x, L);
+    addPlat(w, x + 40, 520, 170, 30, pk, { oneWay:true, moving:true, rangeX:160, speed:.8, phase:r() * 3 });
+    addPlat(w, x + 340, 480, 170, 30, pk, { oneWay:true, moving:true, rangeY:90, speed:.85, phase:r() * 3 });
+    coinLine(w, x + 60, 480, 4, 44);
+    coinLine(w, x + 360, 440, 4, 44);
+    return x + L;
+  },
+  stairs(w, x, r, o, g, pk) {
+    const L = 1000;
+    addGround(w, x, L, 620, 160, g);
+    addPlat(w, x + 260, 540, 200, 80, g, { noScale:true });
+    addPlat(w, x + 460, 460, 200, 160, g, { noScale:true });
+    addPlat(w, x + 660, 380, 200, 240, g, { noScale:true });
+    coinLine(w, x + 290, 500, 3, 50);
+    coinLine(w, x + 490, 420, 3, 50);
+    coinLine(w, x + 690, 340, 4, 46);
+    foeAt(w, o, r, x + 20, x + 240);
+    return x + L;
+  },
+  spikes(w, x, r, o, g, pk) {
+    const L = 720;
+    addGround(w, x, L, 620, 160, g);
+    addSpike(w, x + 250, 596, 120);
+    addSpike(w, x + 480, 596, 100);
+    addPlat(w, x + 240, 500, 150, 26, pk, { oneWay:true });
+    addPlat(w, x + 470, 500, 150, 26, pk, { oneWay:true });
+    coinLine(w, x + 260, 462, 3, 44);
+    coinLine(w, x + 490, 462, 3, 44);
+    return x + L;
+  },
+  wall(w, x, r, o, g, pk) {
+    const L = 760;
+    addGround(w, x, L, 620, 160, g);
+    wallShaft(w, x + 120, 620, g);
+    return x + L;
+  },
+  spring(w, x, r, o, g, pk) {
+    const L = 720;
+    addGround(w, x, L, 620, 160, g);
+    bonusSpring(w, x + 300, pk);
+    foeAt(w, o, r, x + 40, x + 230);
+    return x + L;
+  },
+  sink(w, x, r, o, g, pk) {
+    const L = 780;
+    liqAt(w, o, x, L);
+    for (let i = 0; i < 3; i++) {
+      const py = i === 1 ? 500 : 540;
+      addPlat(w, x + 30 + i * 210, py, 140, 28, "wood", { oneWay:true, sinker:true });
+      coinLine(w, x + 55 + i * 210, py - 40, 2, 60);
+    }
+    return x + L;
+  },
+  blink(w, x, r, o, g, pk) {
+    const L = 700;
+    addGround(w, x, L, 620, 160, g);
+    for (let i = 0; i < 3; i++) {
+      const py = i === 1 ? 440 : 500;
+      addPlat(w, x + 30 + i * 220, py, 160, 28, "crystal", { oneWay:true, blink:true, blinkPhase:i * 1.1 });
+      coinLine(w, x + 50 + i * 220, py - 40, 3, 46);
+    }
+    return x + L;
+  },
+  belt(w, x, r, o, g, pk) {
+    const L = 800;
+    addGround(w, x, L, 620, 160, g);
+    addPlat(w, x + 250, 540, 320, 32, "belt", { oneWay:true, belt:(r() > .5 ? 1 : -1) * 150 });
+    coinLine(w, x + 280, 500, 5, 52);
+    foeAt(w, o, r, x + 40, x + 230);
+    return x + L;
+  },
+  wind(w, x, r, o, g, pk) {
+    const L = 820;
+    addGround(w, x, L, 620, 160, g);
+    const f = r() > .5 ? 100 : -100;
+    w.winds.push({ x:x + 60, y:320, w:700, h:300, force:f, label:f > 0 ? "追い風" : "向かい風" });
+    coinLine(w, x + 150, 575, 5, 56);
+    foeAt(w, o, r, x + 40, x + L - 40);
+    return x + L;
+  },
+  ice(w, x, r, o, g, pk) {
+    const L = 720;
+    addGround(w, x, L, 620, 160, g);
+    addPlat(w, x + 150, 540, 380, 32, "ice", { oneWay:true, icy:true });
+    coinLine(w, x + 180, 500, 6, 52);
+    foeAt(w, o, r, x + 560, x + 700);
+    return x + L;
+  },
+  vine(w, x, r, o, g, pk) {
+    const L = 640;
+    addGround(w, x, L, 620, 160, g);
+    addPlat(w, x + 200, 360, 220, 30, pk, { oneWay:true });
+    addVine(w, x + 310, 390, 230);
+    coinLine(w, x + 230, 320, 4, 50);
+    return x + L;
+  },
+  icicle(w, x, r, o, g, pk) {
+    const L = 860;
+    addGround(w, x, L, 620, 160, g);
+    for (const ix of [x + 280, x + 600]) {
+      w.icicles.push({ x:ix, y:120, baseY:120, vy:0, state:0, t:r() * 2, period:3.6 * E.hazardPeriodSafe });
+      addPlat(w, ix - 70, 520, 140, 26, pk, { oneWay:true });
+      coinLine(w, ix - 50, 482, 3, 44);
+    }
+    return x + L;
+  },
+  press(w, x, r, o, g, pk) {
+    const L = 900;
+    addGround(w, x, L, 620, 160, g);
+    for (const px of [x + 300, x + 620]) {
+      w.presses.push({ x:px, y:140, w:110, h:60, baseY:140, state:0, t:r() * 2, period:3 * E.hazardPeriodSafe, vy:0 });
+    }
+    coinLine(w, x + 150, 575, 4, 54);
+    coinLine(w, x + 730, 575, 3, 54);
+    return x + L;
+  },
+  laser(w, x, r, o, g, pk) {
+    const L = 900;
+    addGround(w, x, L, 620, 160, g);
+    for (const lx of [x + 320, x + 640]) {
+      w.lasers.push({ x:lx, y:300, w:14, h:320, period:3.2 * E.hazardPeriodSafe, offset:r() * 2, warn:false, on:false });
+    }
+    coinLine(w, x + 150, 575, 4, 54);
+    coinLine(w, x + 740, 575, 3, 54);
+    return x + L;
+  },
+  lightning(w, x, r, o, g, pk) {
+    const L = 900;
+    addGround(w, x, L, 620, 160, g);
+    addLightning(w, x + 300, 3.4, r() * 3);
+    addLightning(w, x + 620, 3.4, r() * 3);
+    coinLine(w, x + 150, 575, 4, 54);
+    return x + L;
+  },
+  geyser(w, x, r, o, g, pk) {
+    const L = 760;
+    addGround(w, x, L, 620, 160, g);
+    w.geysers.push({ x:x + 330, y:620, w:70, h:210, period:3.4 * E.hazardPeriodSafe, offset:r() * 3, steam:!!o.steam });
+    addPlat(w, x + 300, 430, 130, 26, pk, { oneWay:true });
+    coinLine(w, x + 320, 392, 2, 60);
+    return x + L;
+  },
+  gear(w, x, r, o, g, pk) {
+    const L = 800;
+    addGround(w, x, L, 620, 160, g);
+    w.gears.push({ x:x + 400, y:500, r:64, angle:0, speed:(r() > .5 ? 2 : -2.2) * E.enemySpeed });
+    coinLine(w, x + 150, 575, 3, 54);
+    coinLine(w, x + 560, 575, 3, 54);
+    return x + L;
+  },
+  orbfire(w, x, r, o, g, pk) { return orbPiece(w, x, r, o, g, pk, {}); },
+  orbblade(w, x, r, o, g, pk) { return orbPiece(w, x, r, o, g, pk, { blade:true, n:3 }); },
+  orbthunder(w, x, r, o, g, pk) { return orbPiece(w, x, r, o, g, pk, { thunder:true, n:3 }); },
+  windmill(w, x, r, o, g, pk) {
+    const L = 860;
+    addGround(w, x, L, 620, 160, g);
+    w.windmills.push({ x:x + 420, y:380, radius:92, angle:0, speed:(r() > .5 ? 1 : -1.1) * E.enemySpeed });
+    addPlat(w, x + 300, 500, 150, 26, pk, { oneWay:true });
+    addPlat(w, x + 550, 500, 150, 26, pk, { oneWay:true });
+    coinLine(w, x + 320, 462, 3, 44);
+    coinLine(w, x + 570, 462, 3, 44);
+    return x + L;
+  },
+  jelly(w, x, r, o, g, pk) {
+    const L = 860;
+    addGround(w, x, L, 620, 160, g);
+    addJelly(w, x + 300, 400, 300, 520);
+    addJelly(w, x + 620, 380, 290, 500);
+    coinLine(w, x + 150, 575, 3, 54);
+    foeAt(w, o, r, x + 40, x + L - 40);
+    return x + L;
+  },
+  quick(w, x, r, o, g, pk) {
+    const L = 250;
+    addQuicksand(w, x, 600, L, 120);
+    for (let i = 0; i < 2; i++) {
+      addPlat(w, x + 30 + i * 130, 540, 120, 28, "sandstone", { oneWay:true, sinker:true });
+      coinLine(w, x + 55 + i * 130, 500, 2, 56);
+    }
+    return x + L;
+  },
+  cactus(w, x, r, o, g, pk) {
+    const L = 720;
+    addGround(w, x, L, 620, 160, g);
+    addCactus(w, x + 380, 552, 68);
+    addPlat(w, x + 290, 500, 100, 26, pk, { oneWay:true });
+    coinLine(w, x + 300, 462, 2, 50);
+    coinLine(w, x + 500, 575, 3, 54);
+    foeAt(w, o, r, x + 40, x + 260);
+    return x + L;
+  },
+  spore(w, x, r, o, g, pk) {
+    const L = 760;
+    addGround(w, x, L, 620, 160, g);
+    addSporeCloud(w, x, 350, L, 270);
+    coinLine(w, x + 150, 575, 5, 56);
+    foeAt(w, o, r, x + 40, x + L - 40);
+    return x + L;
+  },
+  bigmush(w, x, r, o, g, pk) {
+    const L = 700;
+    addGround(w, x, L, 620, 160, g);
+    addBigMushroom(w, x + 300, 560, 110);
+    addPlat(w, x + 260, 380, 200, 30, pk, { oneWay:true });
+    coinLine(w, x + 280, 340, 4, 46);
+    foeAt(w, o, r, x + 30, x + 250);
+    return x + L;
+  },
+  searchlight(w, x, r, o, g, pk) {
+    const L = 900;
+    addGround(w, x, L, 620, 160, g);
+    w.searchlights.push({ x:x + 450, y:120, angle:0, speed:.9 * E.enemySpeed, range:1.1, len:520, lock:null });
+    coinLine(w, x + 150, 575, 4, 54);
+    foeAt(w, o, r, x + 40, x + L - 40);
+    return x + L;
+  },
+  updraft(w, x, r, o, g, pk) {
+    const L = 720;
+    addGround(w, x, L, 620, 160, g);
+    w.updrafts.push({ x:x + 300, y:300, w:130, h:340, force:2400 });
+    addPlat(w, x + 250, 330, 230, 28, pk, { oneWay:true });
+    coinLine(w, x + 280, 290, 4, 46);
+    return x + L;
+  },
+  float(w, x, r, o, g, pk) {
+    const L = 800;
+    liqAt(w, o, x, L);
+    for (let i = 0; i < 4; i++) {
+      addFloatStone(w, x + 40 + i * 190, 540 - (i % 2) * 50, 160, i * .9);
+      coinLine(w, x + 70 + i * 190, 500 - (i % 2) * 50, 3, 46);
+    }
+    return x + L;
+  }
+};
+
+const NEWC = [
+  { pk:"wood", len:7400, liq:"water", foes:["snail","bee","spiker"],
+    sign:"ひまわり丘\nバネと動く足場で\n空の道を渡ろう",
+    pieces:["flat","spring","gap","movers","stairs","flat","wall","gap2","wind","spikes","sink","vine","windmill"] },
+  { pk:"wood", len:7600, liq:"water", foes:["snail","bee","turtle"],
+    sign:"紅葉の渓谷\n谷を渡る風に注意\n沈む足場は急いで",
+    pieces:["flat","gap","wind","sink","spikes","vine","movers","stairs","gap2","blink","windmill","wall"] },
+  { pk:"night", len:7800, liq:"water", foes:["bat","snail","spiker"], light:true,
+    sign:"夜光の都\nサーチライトとレーザー\n点滅を見て抜けよう",
+    pieces:["flat","searchlight","belt","laser","gap","blink","spikes","searchlight","wall","vine","laser","stairs","gap2"] },
+  { pk:"stone", len:7800, liq:"lava", foes:["snail","turtle","bat","spiker"], steam:true,
+    sign:"灼熱火山\n火球の軌道と蒸気に注意\n溶岩に落ちないで！",
+    pieces:["flat","gap","orbfire","geyser","ice","movers","orbfire","spikes","stairs","gap2","geyser","wall"] },
+  { pk:"ice", len:7800, liq:"water", foes:["snail","bat","turtle"],
+    sign:"吹雪の雪原\n氷は滑る！ツララは影が予兆\n向かい風は走って突破",
+    pieces:["ice","icicle","wind","gap","ice","icicle","wall","belt","blink","stairs","gap2","icicle"] },
+  { pk:"coral", len:7600, liq:"water", foes:["fish","turtle","spiker"], under:true, light:true,
+    sign:"珊瑚の海底神殿\n泡の柱で空気回復\nクラゲの放電に注意",
+    pieces:["flat","gap","jelly","movers","spikes","blink","gap2","wall","jelly","stairs","sink"] },
+  { pk:"sandstone", len:8000, liq:null, foes:["scarab","bee","spiker","turtle"],
+    sign:"蜃気楼の砂丘\n流砂はすぐ脱出\n砂嵐は強い風",
+    pieces:["flat","quick","cactus","wind","stairs","orbblade","quick","spikes","gap","blink","cactus","belt","gap2"] },
+  { pk:"skybrick", len:8000, liq:null, foes:["snail","bee","bat"],
+    sign:"空中庭園\n浮遊石は周期で消える\n上昇気流で高く飛べ",
+    pieces:["flat","float","updraft","orbthunder","gap2","windmill","float","wind","stairs","spring","float"] },
+  { pk:"mushcap", len:7600, liq:"poison", foes:["bee","snail","turtle"], light:true,
+    sign:"胞子の幻想森\n大キノコで高く跳ぼう\n胞子雲は視界だけ邪魔",
+    pieces:["flat","bigmush","spore","sink","bigmush","gap","spikes","movers","spore","wall","vine","gap2"] },
+  { pk:"metal", len:8200, liq:null, foes:["snail","bat","turtle"],
+    sign:"歯車の時計塔\nプレスは赤線が予兆\nレーザーは点滅が合図",
+    pieces:["flat","belt","gear","press","laser","gap","belt","gear","press","movers","wall","laser","stairs"] },
+  { pk:"cloud", len:9000, liq:"poison", foes:["snail","turtle","bee","spiker"], stars:true,
+    sign:"虹の彼方\n★むてきを活用しよう\n総集編の長いコース！",
+    pieces:["flat","spring","gap","movers","blink","orbfire","stairs","windmill","gap2","icicle","wall","wind","sink","orbblade"] },
+  { pk:"crystal", len:8200, liq:"poison", foes:["bat","spiker","bee"], light:true,
+    sign:"裏三・水晶の星洞\n重力が軽い！\n足場の間隔に注意",
+    pieces:["flat","float","gap2","updraft","movers","orbthunder","stairs","blink","gap","lightning","wall","searchlight","spring","float"] },
+  { pk:"skybrick", len:8800, liq:"poison", foes:["bat","turtle","spiker","bee"], stars:true,
+    sign:"裏四・彗星の螺旋\n★むてきを活用！\n最後まで駆け抜けろ",
+    pieces:["flat","spring","orbblade","gap2","movers","laser","updraft","float","blink","orbthunder","press","gap","lightning","orbfire","stairs"] }
+];
+
+function buildNew(idx) {
+  const o = NEWC[idx - 23];
+  const w = blankWorld(idx);
+  const r = rng(idx * 7919 + 13);
+  const g = w.meta.ground;
+  const pk = o.pk;
+  addGround(w, -300, 1100, 620, 160, g);
+  addSign(w, 150, 540, o.sign);
+  coinLine(w, 180, 575, 5, 58);
+  let x = 800;
+  let i = 0;
+  let lastCp = 0;
+  while (x < o.len) {
+    const name = o.pieces[i % o.pieces.length];
+    const x0 = x;
+    if (!NOGROUND.has(name) && x0 - lastCp >= E.cpEvery * .8) {
+      addCp(w, x0 + 60);
+      lastCp = x0;
+    }
+    x = PIECES[name](w, x, r, o, g, pk);
+    if (o.under) addBubbleVent(w, x0 + (x - x0) / 2 - 38, 300, 320);
+    if (o.stars && i % 4 === 3) addStar(w, x0 + (x - x0) / 2, 440);
+    i++;
+  }
+  addGround(w, x, 1400, 620, 160, g);
+  coinLine(w, x + 200, 575, 5, 54);
+  w.goal = { x:x + 900, y:455, w:86, h:165 };
+  w.width = w.meta.width = x + 1300;
+  if (o.light) {
+    for (let lx = 250; lx < x; lx += 450) w.lights.push({ x:lx, y:230 + ((lx * 7) % 80), r:150 });
+  }
+  decorate(w, idx * 31 + 5);
+  return w;
+}
+
+const ORDER = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,23,24,25,26,27,28,29,30,31,32,33,19,20,21,34,35,22];
 const BUILDERS = [
   buildStage0, buildStage1, buildStage2, buildStage3, buildStage4,
   buildStage5, buildStage6, buildStage7, buildStage8, buildStage9,
   buildStage10, buildStage11, buildStage12, buildStage13, buildStage14,
-  buildStage15, buildStage16, buildStage17, buildStage18, buildStage19
+  buildStage15, buildStage16, buildStage17, buildStage18, buildStage19,
+  buildStage20, buildStage21, buildStage22,
+  ...Array.from({ length:13 }, (_, k) => () => buildNew(23 + k))
 ];
 
 /* ============================================================
@@ -4553,8 +5130,14 @@ function resetPlayer(sp) {
   };
 }
 
+let starT = 0, combo = 0, comboT = 0;
+let mode = "normal", rushIdx = 0, rushHearts = 3, taT = 0;
+let edRoot = null;
+const RUSH = [2, 5, 8, 11, 14, 17, 18, 22, 19];
+
 function startGame(idx = selStage) {
   selStage = idx;
+  starT = 0; combo = 0; comboT = 0;
   diff = DIFFS[selDiff];
   E = eff();
   world = BUILDERS[idx]();
@@ -4566,6 +5149,8 @@ function startGame(idx = selStage) {
   coinBank = 0;
   totalCoins = world.coins.length;
   hearts = E.hearts;
+  if (mode === "rush" && rushIdx > 0) hearts = Math.max(1, rushHearts);
+  taT = mode === "ta" ? Math.round(world.width / 55) : 0;
   particles = [];
   dashTrails = [];
   trailLine = [];
@@ -4628,6 +5213,8 @@ function togglePause() {
 
 function goMenu() {
   state = "menu";
+  mode = "normal";
+  if (typeof edRoot !== "undefined" && edRoot) edRoot.style.display = "none";
   ui.menu.style.display = "grid";
   ui.pause.style.display = "none";
   ui.clear.style.display = "none";
@@ -4649,7 +5236,7 @@ function goMenu() {
 }
 
 function hurt(msg) {
-  if (player.invincible > 0) return;
+  if (player.invincible > 0 || starT > 0) return;
   runStats.hurts++;
   stats.hurts++;
   if (S.infiniteHearts) {
@@ -4770,9 +5357,12 @@ function stageClear() {
   checkAchievements();
   writeStats();
 
-  const isLast = world.idx >= STAGES.length - 1;
+  const isLast = mode === "rush" ? rushIdx >= RUSH.length - 1 : world.idx === 22;
   const kind = world.meta.kind;
-  ui.clearTitle.textContent = isLast ? "全20ステージクリア！"
+  if (mode === "rush") { rushHearts = Math.min(E.hearts, hearts + 1); try { if (isLast) localStorage.removeItem("ghg_rush"); else localStorage.setItem("ghg_rush", JSON.stringify({ idx:rushIdx + 1, hearts:rushHearts })); } catch (e) {} }
+  ui.clearTitle.textContent = mode === "rush" ? (isLast ? "ボスラッシュ完全制覇！" : "ボス撃破！ " + (rushIdx + 1) + " / " + RUSH.length)
+    : world.idx === 19 ? "最終ボス撃破！裏ステージ出現！"
+    : isLast ? "全コース完全制覇！"
     : kind === "mini" ? "小ボス撃破！"
     : kind === "mid" ? "中ボス撃破！"
     : "ステージクリア！";
@@ -4784,9 +5374,9 @@ function stageClear() {
   if (chalResult) {
     txt += "🏆 " + chalResult.name + "：" + (chalResult.ok ? "達成！" : "未達成") + "\n";
   }
-  txt += isLast ? "20の旅、完走おめでとう！" : "次のステージへ進みましょう。";
+  txt += isLast ? "全コース完走、おめでとう！" : "次のステージへ進みましょう。";
   ui.clearText.textContent = txt;
-  ui.next.textContent = isLast ? "ステージ1へ戻る" : "次のステージへ";
+  ui.next.textContent = mode === "rush" ? (isLast ? "メニューへ" : "次のボスへ！") : isLast ? "ステージ1へ戻る" : world.idx === 19 ? "裏ステージへ進む！" : "次のステージへ";
 
   ui.clearStats.innerHTML = [
     ["ジャンプ", runStats.jumps],
@@ -5515,7 +6105,7 @@ function updatePlayer(dt) {
   }
   player.jumpHeld = inJump();
 
-  let grav = E.gravity * (player.inWater ? .55 : 1);
+  let grav = E.gravity * (player.inWater ? .55 : 1) * (world.meta.lowGrav ? .55 : 1);
   if (S.apexHover && Math.abs(player.vy) < 90 && !player.grounded) {
     grav *= .55;
   }
@@ -6357,6 +6947,7 @@ function updateBoss(dt) {
     case "kraken": aiKraken(b, dt); break;
     case "stormdragon": aiStormDragon(b, dt); break;
     case "sporemother": aiSporeMother(b, dt); break;
+    case "rainbowking": aiRainbowKing(b, dt); break;
     default: aiAcornKing(b, dt); break;
   }
 
@@ -6518,6 +7109,76 @@ function bossStompCheck(b) {
 /* ============================================================
    JS SECTION 23: ボスAI 8種
 ============================================================ */
+function aiRainbowKing(b, dt) {
+  const sp = E.bossSpeed * (1 + (b.phase-1)*.25);
+  const L = b.arenaL, R = b.arenaR, T = E.telegraph, ST = E.bossStun;
+  if (b.state === "idle") {
+    b.dir = player.x < b.x ? -1 : 1;
+    b.x = clamp(b.x + b.dir*120*sp*dt, L, R - b.w);
+    b.y = b.homeY;
+    if (b.t > 1.2/sp) {
+      b.t = 0;
+      const pool = b.phase >= 2 ? ["teleJump","teleCandy","teleRing"] : ["teleJump","teleCandy"];
+      b.state = pool[Math.floor(Math.random()*pool.length)];
+    }
+  }
+  else if (b.state === "teleJump") {
+    b.y = b.homeY + Math.sin(elapsed*30)*3;
+    if (b.t > .8*T/sp) {
+      b.t = 0; b.state = "jump"; b.y = b.homeY;
+      b.vy = -980; b.vx = clamp((player.x - b.x)/1.1, -420, 420);
+      tone(500, .1, "square", .03, "boss");
+    }
+  }
+  else if (b.state === "jump") {
+    b.vy += 1900*dt;
+    b.x = clamp(b.x + b.vx*dt, L, R - b.w);
+    b.y += b.vy*dt;
+    if (b.y >= b.homeY && b.vy > 0) {
+      b.y = b.homeY; b.vx = 0; b.vy = 0; b.t = 0; b.state = "stun";
+      addShake(9); sfxBossLand();
+      burst(b.x + b.w/2, b.y + b.h, "#ffb0e0", 22, 1);
+      spawnGroundWave(b.x + b.w/2, -1, 260*sp);
+      spawnGroundWave(b.x + b.w/2, 1, 260*sp);
+    }
+  }
+  else if (b.state === "teleCandy") {
+    if (b.t > .8*T/sp) { b.t = 0; b.state = "candy"; b.subT = 0; b.dropCount = 5 + b.phase*2; }
+  }
+  else if (b.state === "candy") {
+    b.subT -= dt;
+    if (b.subT <= 0 && b.dropCount > 0) {
+      b.dropCount--;
+      b.subT = .38/sp;
+      spawnBossShot({
+        x:L + 60 + Math.random()*(R - L - 120), y:120, vx:0, vy:320, r:16, warn:.7, life:3,
+        kind:"sonic", gravity:200, color:["#ff7ab8","#ffd75e","#7ae0ff","#9cff7a"][b.dropCount % 4],
+        hitMsg:"お菓子の雨。影が予兆でした。"
+      });
+      tone(800 + b.dropCount*60, .05, "sine", .02, "boss");
+    }
+    if (b.dropCount <= 0 && b.subT <= 0) { b.t = 0; b.state = "stun"; }
+  }
+  else if (b.state === "teleRing") {
+    if (b.t > .9*T/sp) {
+      b.t = 0;
+      for (let i = 0; i < 8; i++) {
+        const a = i*Math.PI/4;
+        spawnBossShot({
+          x:b.x + b.w/2, y:b.y + b.h/2, vx:Math.cos(a)*230, vy:Math.sin(a)*230 - 60,
+          r:14, warn:.4, life:3, kind:"sonic", gravity:80, color:"#c8a0ff", hitMsg:"虹の弾。"
+        });
+      }
+      tone(1000, .12, "sine", .03, "boss");
+      b.state = "stun";
+    }
+  }
+  else if (b.state === "stun") {
+    b.y = b.homeY;
+    if (b.t > 2.2*ST/sp) { b.t = 0; b.state = "idle"; }
+  }
+}
+
 function aiBatBaron(b, dt) {
   const sp = E.bossSpeed * (1 + (b.phase-1)*.25);
   b.wingT += dt * 14;
@@ -7769,6 +8430,58 @@ function aiAcornKing(b, dt) {
 /* ============================================================
    JS SECTION 24: コイン・CP・カメラ・ゴースト記録
 ============================================================ */
+let taPill = null;
+function updateFun(dt) {
+  if (!taPill) {
+    taPill = document.createElement("div");
+    taPill.className = "pill challenge";
+    const hr = document.querySelector(".hud-right");
+    if (hr) hr.appendChild(taPill);
+  }
+  taPill.style.display = mode === "ta" ? "flex" : "none";
+  if (mode === "ta") {
+    taT -= dt;
+    taPill.textContent = "⏱ 残り " + Math.max(0, taT).toFixed(1) + "秒（コイン+1秒）";
+    if (taT <= 0 && state === "playing") {
+      taT = 0;
+      showToast("時間切れ！", 2);
+      state = "over";
+      ui.over.style.display = "grid";
+      updateHud();
+      writeStats();
+      return;
+    }
+  }
+  if (comboT > 0) {
+    comboT -= dt;
+    if (comboT <= 0) combo = 0;
+  }
+  for (const s of world.stars || []) {
+    if (s.taken) continue;
+    if (overlap(player, { x:s.x-16, y:s.y-16, w:32, h:32 })) {
+      s.taken = true;
+      starT = 8;
+      showToast("★スターパワー！ 8秒間むてき＆体当たり！", 2);
+      tone(1200, .2, "triangle", .04);
+      burst(s.x, s.y, "#ffe477", 30, 1.2);
+    }
+  }
+  if (starT > 0) {
+    starT -= dt;
+    const rc = ["#ff6b6b","#ffd75e","#6fe36f","#5ab8ff","#c07aff"];
+    burst(player.x + 17 + (Math.random()-.5)*30, player.y + 40, rc[Math.floor(Math.random()*5)], 1, .6);
+    for (const f of world.foes) {
+      if (f.alive && overlap(player, f)) {
+        f.alive = false;
+        combo += 3; comboT = 2.2;
+        burst(f.x, f.y, "#ff9ad0", 16, .9);
+        addShake(3);
+        tone(660, .08, "square", .03);
+      }
+    }
+  }
+}
+
 function updateCoins() {
   for (const s of world.coins) {
     if (s.taken) continue;
@@ -7779,6 +8492,14 @@ function updateCoins() {
       stats.coins++;
       burst(s.x, s.y, "#ffe477", 10, .55);
       sfxCoin(collected);
+      combo++; comboT = 2.2;
+      if (mode === "ta") taT += 1;
+      if (combo % 10 === 0) {
+        showToast("🌈 コンボ " + combo + "！", 1.2);
+        burst(player.x + 17, player.y, "#ff9ad0", 24, 1.1);
+        tone(900 + combo*8, .12, "triangle", .04);
+        if (combo % 30 === 0) starT = Math.max(starT, 5);
+      }
       if (coinBank >= E.healCoins && hearts < E.hearts) {
         coinBank = 0;
         hearts++;
@@ -7882,6 +8603,7 @@ function update(dt) {
   updateMinis(scaled);
   updateBoss(scaled);
   updateCoins();
+  updateFun(dt);
   updateCheckpoints(scaled);
   updateGoal();
   updateParticles(scaled);
@@ -7906,10 +8628,26 @@ function drawSky() {
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, m.skyTop);
   grad.addColorStop(.62, m.skyBot);
-  const darkList = ["cave","night","fort","deepsea","mushroom","storm"];
+  const darkList = ["cave","night","fort","deepsea","mushroom","storm","space"];
   grad.addColorStop(1, darkList.includes(m.theme) ? "#1a2438" : "#fff0b8");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
+
+  if (m.theme === "space" || m.theme === "candy") {
+    ctx.save();
+    const sp = m.theme === "space";
+    for (let i = 0; i < 70; i++) {
+      const x = ((i*173 - camera.x*(.05 + (i%4)*.04)) % W + W) % W;
+      const y = (i*97) % (H - 60);
+      const tw = .4 + .6*Math.abs(Math.sin(elapsed*(1.5 + i%3) + i));
+      ctx.globalAlpha = tw;
+      ctx.fillStyle = sp ? "#fff" : "hsl(" + ((i*47 + elapsed*60) % 360) + ",90%,75%)";
+      ctx.beginPath();
+      ctx.arc(x, y, sp ? 1.5 + i%3 : 3 + i%4, 0, 7);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 
   if (!darkList.includes(m.theme)) {
     ctx.save();
@@ -8157,7 +8895,7 @@ function drawGeysers() {
         ctx.fill();
       }
       ctx.fillStyle = "rgba(255,255,255,.85)";
-      ctx.font = "800 13px sans-serif";
+      ctx.font = "800 13px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("！", g.x + g.w/2 - 4, g.y - 36);
     } else if (t > idle) {
       const k = Math.sin((t - idle) * Math.PI);
@@ -8199,7 +8937,7 @@ function drawWindZones() {
     }
     ctx.globalAlpha = .85;
     ctx.fillStyle = isSand ? "#8a6a3a" : "#fff";
-    ctx.font = "800 16px sans-serif";
+    ctx.font = "800 16px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText(z.label, z.x+18, z.y+28);
     ctx.restore();
   }
@@ -8224,7 +8962,7 @@ function drawWindZones() {
       ctx.stroke();
     }
     ctx.fillStyle = "rgba(255,255,255,.85)";
-    ctx.font = "800 13px sans-serif";
+    ctx.font = "800 13px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText("上昇気流", u.x+18, u.y+22);
     ctx.restore();
   }
@@ -8256,7 +8994,7 @@ function drawBubbleVents() {
     roundRect(bv.x+10, bv.y+bv.h-12, bv.w-20, 16, 6);
     ctx.fill();
     ctx.fillStyle = "rgba(220,250,255,.95)";
-    ctx.font = "900 13px sans-serif";
+    ctx.font = "900 13px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText("泡：空気回復", bv.x-4, bv.y-8);
     ctx.restore();
   }
@@ -8304,7 +9042,7 @@ function drawJellies() {
     }
     if (j.zapOn) {
       ctx.fillStyle = "rgba(255,250,180,.95)";
-      ctx.font = "900 12px sans-serif";
+      ctx.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("放電中！", -24, -32);
     }
     ctx.restore();
@@ -8342,7 +9080,7 @@ function drawQuicksands() {
     ctx.restore();
     ctx.save();
     ctx.fillStyle = "rgba(120,90,40,.9)";
-    ctx.font = "900 13px sans-serif";
+    ctx.font = "900 13px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText("流砂！すぐ出る", q.x+10, q.y-8);
     ctx.restore();
   }
@@ -8436,7 +9174,7 @@ function drawBigMushrooms() {
     ctx.save();
     ctx.globalAlpha = .7;
     ctx.fillStyle = "#ffd8ee";
-    ctx.font = "900 12px sans-serif";
+    ctx.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText("跳ねる！", m.x + m.w/2 - 22, m.y - 26);
     ctx.restore();
   }
@@ -8455,7 +9193,7 @@ function drawLightnings() {
       ctx.fillRect(l.x, l.y, l.w, l.h);
       if (l.warn) {
         ctx.fillStyle = "rgba(255,250,180,.95)";
-        ctx.font = "900 15px sans-serif";
+        ctx.font = "900 15px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
         ctx.fillText("落雷予兆", l.x-8, l.y + l.h + 20);
       }
     }
@@ -8496,7 +9234,7 @@ function drawChargeFloors() {
       ctx.globalAlpha = 1;
       if (cf.warn) {
         ctx.fillStyle = "rgba(255,250,180,.95)";
-        ctx.font = "900 12px sans-serif";
+        ctx.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
         ctx.fillText("もうすぐ帯電", cf.x+10, cf.y-26);
       }
     }
@@ -8524,7 +9262,7 @@ function drawChargeFloors() {
       }
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#fff8a0";
-      ctx.font = "900 12px sans-serif";
+      ctx.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("帯電中！", cf.x + cf.w/2 - 24, cf.y - 28);
     }
     ctx.restore();
@@ -8543,8 +9281,11 @@ function drawPlatforms() {
 
     ctx.fillStyle = TEX[p.kind] || TEX.stone;
     const radius = ["grass","mud","seabed","mycel"].includes(p.kind) ? 16 : 12;
-    roundRect(p.x, p.y, p.w, p.h, radius);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    roundRect(0, 0, p.w, p.h, radius);
     ctx.fill();
+    ctx.restore();
     ctx.strokeStyle = hc ? "rgba(20,25,30,.85)"
       : ["cave","night","deepsea","mushroom","storm"].includes(p.kind) ? "rgba(15,20,35,.4)" : "rgba(60,80,50,.28)";
     ctx.lineWidth = hc ? 3.5 : 2.5;
@@ -8628,7 +9369,7 @@ function drawPlatforms() {
         roundRect(p.x, p.y, p.w, p.h, 12);
         ctx.fill();
         ctx.fillStyle = "rgba(255,255,255,.95)";
-        ctx.font = "900 13px sans-serif";
+        ctx.font = "900 13px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
         ctx.fillText("ヒビ！", p.x + p.w/2 - 18, p.y - 8);
       }
     }
@@ -8666,7 +9407,7 @@ function drawPlatforms() {
     ctx.stroke();
     if (d.timer > 0) {
       ctx.fillStyle = "rgba(255,255,255,.9)";
-      ctx.font = "900 14px sans-serif";
+      ctx.font = "900 14px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText(d.timer.toFixed(1), d.x-4, d.y-10);
     }
     ctx.restore();
@@ -8685,7 +9426,7 @@ function drawSwitches() {
     roundRect(-10, -24, 20, 18, 6);
     ctx.fill();
     ctx.fillStyle = "#4f713f";
-    ctx.font = "900 12px sans-serif";
+    ctx.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText("E", -4, -28);
     ctx.restore();
   }
@@ -9229,7 +9970,7 @@ function drawSigns() {
     roundRect(-18, -bh, 260, bh, 14);
     ctx.stroke();
     ctx.fillStyle = "#4f713f";
-    ctx.font = "800 14px sans-serif";
+    ctx.font = "800 14px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     lines.forEach((l, i) => ctx.fillText(l, -4, -bh + 24 + i*20));
     ctx.restore();
   }
@@ -9377,7 +10118,7 @@ function drawFoes() {
       if (on) {
         ctx.scale(e.dir, 1);
         ctx.fillStyle = "rgba(200,220,255,.9)";
-        ctx.font = "900 11px sans-serif";
+        ctx.font = "900 11px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
         ctx.fillText("防御中", -18, -26);
       }
     }
@@ -9435,7 +10176,7 @@ function drawFoes() {
     if (e.ai === "charge") {
       ctx.scale(e.dir, 1);
       ctx.fillStyle = "rgba(255,180,120,.95)";
-      ctx.font = "900 12px sans-serif";
+      ctx.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("突進！", -16, -26);
     }
     if (e.ai === "teleDive") {
@@ -9626,7 +10367,7 @@ function drawMinis() {
     ctx.arc(12, -40, 5, 0, 7);
     ctx.fill();
     ctx.fillStyle = "#ffe477";
-    ctx.font = "900 13px sans-serif";
+    ctx.font = "900 13px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText("♥" + m.hp, -12, -92);
     ctx.restore();
   }
@@ -9672,7 +10413,7 @@ function drawBossProjectiles() {
         ctx.arc(p.x, 600, p.r+10, 0, 7);
         ctx.stroke();
         ctx.fillStyle = "#ff8866";
-        ctx.font = "900 15px sans-serif";
+        ctx.font = "900 15px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
         ctx.fillText("！", p.x-4, 574);
       } else {
         ctx.strokeStyle = "#ff9a7a";
@@ -9830,7 +10571,7 @@ function drawBossAcorns() {
       ctx.arc(a.x, 600, 20 + k*10, 0, 7);
       ctx.stroke();
       ctx.fillStyle = "#ff8866";
-      ctx.font = "900 16px sans-serif";
+      ctx.font = "900 16px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("！", a.x-5, 570);
       ctx.restore();
     } else {
@@ -9847,6 +10588,38 @@ function drawBossAcorns() {
       ctx.fill();
       ctx.restore();
     }
+  }
+}
+
+function drawFunStuff() {
+  for (const s of world.stars || []) {
+    if (s.taken) continue;
+    const by = s.y + Math.sin(elapsed*4 + s.x)*6;
+    ctx.save();
+    ctx.translate(s.x, by);
+    ctx.rotate(Math.sin(elapsed*3)*.3);
+    ctx.fillStyle = "hsl(" + ((elapsed*200) % 360) + ",90%,60%)";
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 8 : 18, a = -Math.PI/2 + i*Math.PI/5;
+      ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (starT > 0 && player) {
+    ctx.save();
+    ctx.globalAlpha = .75;
+    ctx.strokeStyle = "hsl(" + ((elapsed*400) % 360) + ",95%,60%)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(player.x + 17, player.y + 24, 38 + Math.sin(elapsed*12)*3, 0, 7);
+    ctx.stroke();
+    ctx.restore();
   }
 }
 
@@ -9889,7 +10662,7 @@ function drawBossBody(b) {
     ctx.fill();
     ctx.fillStyle = vul ? "#3a2a18" : "#ffe9a8";
     if (vul) {
-      ctx.font = "900 18px sans-serif";
+      ctx.font = "900 18px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("@", -20, -60);
       ctx.fillText("@", 6, -60);
     } else {
@@ -9908,7 +10681,7 @@ function drawBossBody(b) {
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.fillStyle = "rgba(180,220,120,.8)";
-      ctx.font = "900 14px sans-serif";
+      ctx.font = "900 14px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("潜水中…", -30, -40);
       return;
     }
@@ -9937,7 +10710,7 @@ function drawBossBody(b) {
     ctx.fill();
     ctx.fillStyle = "#2a3a18";
     if (vul) {
-      ctx.font = "900 18px sans-serif";
+      ctx.font = "900 18px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("@", -26, -78);
       ctx.fillText("@", 14, -78);
     } else {
@@ -9986,7 +10759,7 @@ function drawBossBody(b) {
     }
     ctx.fillStyle = vul ? "#3a2a18" : "#4a9ad8";
     if (vul) {
-      ctx.font = "900 18px sans-serif";
+      ctx.font = "900 18px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("@", -20, -142);
       ctx.fillText("@", 6, -142);
     } else {
@@ -10071,7 +10844,7 @@ function drawBossBody(b) {
     ctx.fill();
     ctx.fillStyle = "#2a1a40";
     if (vul) {
-      ctx.font = "900 18px sans-serif";
+      ctx.font = "900 18px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("@", -26, -90);
       ctx.fillText("@", 14, -90);
     } else {
@@ -10136,7 +10909,7 @@ function drawBossBody(b) {
     ctx.stroke();
     ctx.fillStyle = vul ? "#3a2a18" : "#fff8a0";
     if (vul) {
-      ctx.font = "900 16px sans-serif";
+      ctx.font = "900 16px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("@", -18, -136);
       ctx.fillText("@", 4, -136);
     } else {
@@ -10144,6 +10917,46 @@ function drawBossBody(b) {
       ctx.ellipse(-13, -142, 6, 8, 0, 0, 7);
       ctx.ellipse(13, -142, 6, 8, 0, 0, 7);
       ctx.fill();
+    }
+  }
+  else if (b.type === "rainbowking") {
+    const hop = vul ? 0 : Math.sin(elapsed*6)*3;
+    const cols = ["#ff6b6b","#ffa94d","#ffe066","#8ce99a","#74c0fc","#b197fc"];
+    for (let i = 0; i < cols.length; i++) {
+      ctx.fillStyle = flash ? "#fff" : cols[i];
+      ctx.beginPath();
+      ctx.arc(0, -66 + hop, 66 - i*9, 0, 7);
+      ctx.fill();
+    }
+    const look = player ? Math.sign(player.x - b.x) * 4 : 0;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.ellipse(-20, -78 + hop, 13, 16, 0, 0, 7);
+    ctx.ellipse(20, -78 + hop, 13, 16, 0, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = "#3a2a5a";
+    ctx.beginPath();
+    ctx.arc(-20 + look, -76 + hop, 6, 0, 7);
+    ctx.arc(20 + look, -76 + hop, 6, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = "#3a2a5a";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, -56 + hop, 18, .1*Math.PI, .9*Math.PI);
+    ctx.stroke();
+    ctx.fillStyle = "#ffd75e";
+    ctx.beginPath();
+    ctx.moveTo(-34, -124 + hop); ctx.lineTo(-34, -152 + hop); ctx.lineTo(-17, -134 + hop);
+    ctx.lineTo(0, -158 + hop); ctx.lineTo(17, -134 + hop); ctx.lineTo(34, -152 + hop);
+    ctx.lineTo(34, -124 + hop);
+    ctx.fill();
+    if (vul) {
+      ctx.save();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 28px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("★ ★ ★", 0, -168);
+      ctx.restore();
     }
   }
   else if (b.type === "sporemother") {
@@ -10176,7 +10989,7 @@ function drawBossBody(b) {
     }
     ctx.fillStyle = "#3a2a20";
     if (vul) {
-      ctx.font = "900 20px sans-serif";
+      ctx.font = "900 20px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("@", -22, -66);
       ctx.fillText("@", 6, -66);
     } else {
@@ -10223,15 +11036,15 @@ function drawBossBody(b) {
     const dir = player && player.x < b.x ? -1 : 1;
     ctx.fillStyle = "#3a2a18";
     if (b.defeated) {
-      ctx.font = "900 22px sans-serif";
+      ctx.font = "900 22px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("×", -24, -70);
       ctx.fillText("×", 8, -70);
     } else if (vul) {
-      ctx.font = "900 20px sans-serif";
+      ctx.font = "900 20px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("@", -26, -66);
       ctx.fillText("@", 8, -66);
     } else if (b.state === "fakeStun") {
-      ctx.font = "900 18px sans-serif";
+      ctx.font = "900 18px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("−", -24, -66);
       ctx.fillText("−", 8, -66);
     } else {
@@ -10303,7 +11116,7 @@ function drawBoss() {
     ctx.save();
     ctx.globalAlpha = .92;
     ctx.fillStyle = lb[1];
-    ctx.font = "900 17px sans-serif";
+    ctx.font = "900 17px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText(lb[0], b.x - 10, b.y - 34);
     ctx.restore();
   }
@@ -10317,7 +11130,7 @@ function drawBoss() {
     roundRect(hd.x-6, hd.y-6, hd.w+12, hd.h+12, 16);
     ctx.stroke();
     ctx.fillStyle = b.submerged ? "#b8e070" : "#9ad8ff";
-    ctx.font = "900 15px sans-serif";
+    ctx.font = "900 15px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText(b.submerged ? "潜水中！踏めない" : "ガード中！踏めない", b.x-20, b.y-54);
     ctx.restore();
   }
@@ -10348,7 +11161,7 @@ function drawBoss() {
     ctx.setLineDash([]);
     if (isStun) {
       ctx.fillStyle = "rgba(255,240,150,.95)";
-      ctx.font = "900 15px sans-serif";
+      ctx.font = "900 15px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
       ctx.fillText("いま！ここを踏む！", head.x-6, head.y-12);
     }
     ctx.restore();
@@ -10372,7 +11185,7 @@ function drawGoal() {
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = "#4f713f";
-  ctx.font = "900 18px sans-serif";
+  ctx.font = "900 18px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
   ctx.fillText("GOAL", 31, 30);
   ctx.restore();
 }
@@ -10437,7 +11250,7 @@ function drawGhost() {
     const myProgress = clamp(player.x / world.width, 0, 1);
     const diffPct = (myProgress - ghostProgress) * 100;
     ctx.save();
-    ctx.font = "900 14px sans-serif";
+    ctx.font = "900 14px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = diffPct >= 0 ? "rgba(140,230,140,.9)" : "rgba(255,160,140,.9)";
     ctx.fillText(
@@ -10447,6 +11260,277 @@ function drawGhost() {
     ctx.textAlign = "left";
     ctx.restore();
   }
+}
+
+/* ===== プレイヤーの見た目（スキン） ===== */
+const SKINS = [
+  { name:"ベーシック", body:"#83cf68", head:"#fff8dd", chest:"#fff2c7", ear:"#6fbd58", limb:"#477343", ears:"leaf" },
+  { name:"スライム",   shape:"slime",   body:"#6ad8c0" },
+  { name:"ペンギン",   shape:"penguin", body:"#2c3550" },
+  { name:"ひよこ",     shape:"chick",   body:"#ffd23c", ear:"#f0a820" },
+  { name:"ロボ",       shape:"robot",   body:"#9aa8b8", head:"#dfe6ee" },
+  { name:"おばけ",     shape:"ghost",   body:"#eef4ff", alpha:.85 },
+  { name:"かぼちゃ",   shape:"pumpkin", body:"#ff8a2a" },
+  { name:"きのこ",     shape:"mush",    body:"#e8483a" },
+  { name:"うちゅうひこうし", shape:"astro" },
+  { name:"きょうりゅう", shape:"dino",  body:"#5ab86a", ear:"#ff9a3a", limb:"#3a8a4a", chest:"#fff0b8" },
+  { name:"ナイト",     shape:"knight",  body:"#aab4c4", head:"#c4ccd8", ear:"#e04a4a" },
+  { name:"まほうつかい", shape:"wizard", body:"#6a4aa8", head:"#ffe4c8", ear:"#4a2a88" },
+  { name:"カエル",     shape:"frog",    body:"#7ac848", chest:"#e8f8b8", limb:"#4a9a30" },
+  { name:"ほし",       shape:"star",    body:"#ffd93a" },
+  { name:"おにぎり",   shape:"onigiri" },
+  { name:"ネコ",       body:"#ffb066", head:"#fff1e0", chest:"#ffe2c4", ear:"#f08a3c", limb:"#b8662a", ears:"cat", acc:"whisker" },
+  { name:"うさぎ",     body:"#f4a8cc", head:"#fff4fa", chest:"#ffe8f2", ear:"#f4a8cc", limb:"#c4789c", ears:"bunny" },
+  { name:"パンダ",     body:"#f4f4f4", head:"#ffffff", chest:"#ffffff", ear:"#222", limb:"#222", ears:"bear", acc:"patch" },
+  { name:"ニンジャ",   body:"#3a3f4c", head:"#f4ead8", chest:"#5a6070", ear:"#2a2e38", limb:"#20232c", ears:"none", acc:"band" },
+  { name:"ゴールド",   body:"#f2c14a", head:"#fff6d6", chest:"#ffe9a0", ear:"#d9a520", limb:"#a07810", ears:"none", acc:"crown" },
+  { name:"ヒーロー",   body:"#4a78e0", head:"#fff4e0", chest:"#ffe9c8", ear:"#3a60c0", limb:"#2a4890", ears:"none", acc:"mask", scarf2:"#e03a3a" }
+];
+let skinIdx = 0;
+try { const v = parseInt(localStorage.getItem("ghg_skin") || "0", 10); if (v >= 0 && v < SKINS.length) skinIdx = v; } catch (e) {}
+function setSkin(i) { skinIdx = i; try { localStorage.setItem("ghg_skin", String(i)); } catch (e) {} }
+
+function paintShape(c, sk, st) {
+  const step = st.step, locked = st.locked;
+  if (sk.alpha) c.globalAlpha *= sk.alpha;
+  const el = (x, y, rx, ry, col, rot) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, 7); c.fill(); };
+  const rb = (x, y, w, h, r, col) => {
+    r = Math.min(r, w / 2, h / 2); c.fillStyle = col; c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); c.fill();
+  };
+  const line = (col, w, pts) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.stroke(); };
+  const eye = (x, y, r) => {
+    if (locked) { c.fillStyle = "#222"; c.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif"; c.fillText("×", x - 4, y + 4); return; }
+    el(x, y, r || 2.8, (r || 2.8) * 1.15, "#222"); el(x + 1, y - 1, (r || 2.8) * .35, (r || 2.8) * .35, "#fff");
+  };
+  c.fillStyle = "rgba(48,83,45,.18)"; c.beginPath(); c.ellipse(0, 27, 22, 6, 0, 0, 7); c.fill();
+  const sh = sk.shape;
+  if (sh === "slime") {
+    const sq = Math.abs(step) * 2;
+    c.globalAlpha *= .92;
+    el(0, 4 + sq, 24, 23 - sq, sk.body); el(-1, -20 + sq, 6, 8, sk.body, -.2);
+    el(-10, -4, 6, 3.5, "rgba(255,255,255,.55)", -.5);
+    eye(4, 4, 3.6); eye(15, 4, 3.6);
+    c.strokeStyle = "#2a6a50"; c.lineWidth = 2; c.beginPath(); c.arc(10, 11, 4, .2, 2.9); c.stroke();
+  } else if (sh === "penguin") {
+    el(-7, 26, 8, 3.5, "#ff9a2a"); el(7, 26, 8, 3.5, "#ff9a2a");
+    el(-15, 4 + step * 2, 5, 13, sk.body, .3);
+    el(0, 1, 18, 26, sk.body); el(4, 6, 11, 18, "#fff");
+    el(14, -2, 5, 11, sk.body, -.3);
+    c.fillStyle = "#ff9a2a"; c.beginPath(); c.moveTo(12, -17); c.lineTo(25, -12); c.lineTo(12, -8); c.closePath(); c.fill();
+    el(9, -12, 3, 2, "#ff9aa8"); eye(8, -19, 2.8);
+  } else if (sh === "chick") {
+    line("#ff9a2a", 3, [-6, 20, -8 + step * 4, 27]); line("#ff9a2a", 3, [6, 20, 8 - step * 4, 27]);
+    el(0, 0, 23, 23, sk.body);
+    el(-3, -24, 4, 8, sk.body, -.3); el(3, -25, 4, 8, sk.body, .3);
+    el(-6, 6, 10, 7, sk.ear, .3);
+    c.fillStyle = "#ff9a2a"; c.beginPath(); c.moveTo(19, -6); c.lineTo(29, -1); c.lineTo(19, 3); c.closePath(); c.fill();
+    el(12, 4, 4, 3, "#ffb0a0"); eye(10, -8, 3);
+  } else if (sh === "robot") {
+    rb(-16, 18, 32, 9, 4, "#4a5260");
+    line("#6a7482", 5, [-20, -6, -23, 4 + step * 3]); line("#6a7482", 5, [20, -6, 23, 4 - step * 3]);
+    rb(-14, -12, 28, 32, 5, sk.body); rb(-8, -4, 16, 12, 2, "#e8f2ff");
+    el(-3, 2, 2.5, 2.5, "#ff5a5a"); el(4, 2, 2.5, 2.5, "#5aff8a");
+    rb(-17, -40, 34, 28, 7, sk.head); rb(-12, -35, 26, 14, 5, "#1f2a38");
+    if (locked) { c.fillStyle = "#6fe"; c.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif"; c.fillText("×", 4, -23); } else el(8, -28, 3.6, 3.6, "#5ff0ff");
+    line("#6a7482", 3, [0, -40, 0, -50]); el(0, -52, 4, 4, "#ff4a4a");
+  } else if (sh === "ghost") {
+    const bob = Math.sin(step * 3) * 2;
+    c.save(); c.translate(0, bob); c.globalAlpha *= .9;
+    c.fillStyle = sk.body; c.beginPath(); c.moveTo(-19, 24); c.lineTo(-19, -10); c.arc(0, -10, 19, Math.PI, 0); c.lineTo(19, 24);
+    c.quadraticCurveTo(12, 14, 6, 24); c.quadraticCurveTo(0, 14, -6, 24); c.quadraticCurveTo(-12, 14, -19, 24); c.closePath(); c.fill();
+    el(-19, 2 + step * 2, 5, 3, sk.body, .5); el(19, 2 - step * 2, 5, 3, sk.body, -.5);
+    el(13, -3, 4, 2.5, "rgba(255,150,170,.7)"); eye(4, -9, 3.2); eye(14, -9, 3.2);
+    c.strokeStyle = "#556"; c.lineWidth = 2; c.beginPath(); c.arc(9, -2, 3, .2, 2.9); c.stroke();
+    c.restore();
+  } else if (sh === "pumpkin") {
+    el(-8, 26, 7, 3.5, "#6a4a2a"); el(8, 26, 7, 3.5, "#6a4a2a");
+    el(0, 5, 25, 22, sk.body); c.strokeStyle = "#c8601a"; c.lineWidth = 2;
+    for (const k of [-9, 9]) { c.beginPath(); c.ellipse(k, 5, 8, 21, 0, 0, 7); c.stroke(); }
+    rb(-3, -22, 7, 9, 3, "#3f8a3a"); el(8, -19, 7, 3, "#4aa84a", -.4);
+    c.fillStyle = "#ffe066";
+    c.beginPath(); c.moveTo(-4, 0); c.lineTo(2, -9); c.lineTo(8, 0); c.closePath(); c.moveTo(8, 0); c.lineTo(14, -9); c.lineTo(20, 0); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-2, 10); c.lineTo(3, 14); c.lineTo(7, 10); c.lineTo(11, 14); c.lineTo(15, 10); c.lineTo(15, 17); c.lineTo(-2, 17); c.closePath(); c.fill();
+    if (locked) { c.fillStyle = "#442"; c.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif"; c.fillText("×", 3, -2); }
+  } else if (sh === "mush") {
+    line("#d8b890", 4, [-7, 20, -9 + step * 4, 27]); line("#d8b890", 4, [7, 20, 9 - step * 4, 27]);
+    rb(-13, -10, 26, 32, 11, "#fff1d8");
+    eye(2, 4, 2.8); eye(11, 4, 2.8); el(14, 10, 3, 2, "#ffb0a0");
+    c.fillStyle = sk.body; c.beginPath(); c.ellipse(0, -9, 28, 22, 0, Math.PI, 0); c.closePath(); c.fill();
+    c.fillRect(-28, -10, 56, 5);
+    for (const d of [[-12, -22, 5], [6, -28, 6], [16, -16, 4], [-2, -14, 3]]) el(d[0], d[1], d[2], d[2], "#fff");
+  } else if (sh === "astro") {
+    line("#fff", 5, [-7, 14, -10 + step * 5, 25]); line("#fff", 5, [7, 14, 10 - step * 5, 25]);
+    el(-10 + step * 5, 26, 7, 3.5, "#8a96a8"); el(10 - step * 5, 26, 7, 3.5, "#8a96a8");
+    rb(-24, -10, 10, 24, 4, "#8a96a8");
+    rb(-16, -14, 32, 34, 12, "#fff"); el(8, -2, 3, 3, "#ff5a5a"); el(8, 6, 3, 3, "#5a8aff");
+    line("#fff", 4, [-14, -4, -21, 4 + step * 3]); line("#fff", 4, [14, -4, 22, 4 - step * 3]);
+    el(0, -24, 20, 19, "#fff"); el(5, -24, 15, 13, "#1c3a68"); el(9, -28, 4, 2.5, "rgba(255,255,255,.7)", -.5);
+    if (!locked) { el(8, -22, 2.5, 2.8, "#fff"); }
+    line("#8a96a8", 2, [0, -43, 0, -50]); el(0, -52, 3, 3, "#ff5a5a");
+  } else if (sh === "dino") {
+    c.fillStyle = sk.body; c.beginPath(); c.moveTo(-12, 4); c.quadraticCurveTo(-36, 6 + step * 3, -38, 22 + step * 4); c.quadraticCurveTo(-20, 22, -10, 20); c.closePath(); c.fill();
+    c.fillStyle = sk.ear; for (const p of [[-16, -6], [-19, 4], [-18, 14]]) { c.beginPath(); c.moveTo(p[0], p[1] - 5); c.lineTo(p[0] - 8, p[1]); c.lineTo(p[0], p[1] + 5); c.closePath(); c.fill(); }
+    line(sk.limb, 6, [-7, 16, -10 + step * 5, 26]); line(sk.limb, 6, [7, 16, 10 - step * 5, 26]);
+    el(0, 2, 18, 22, sk.body); el(5, 8, 10, 15, sk.chest);
+    el(6, -20, 18, 15, sk.body); el(15, -16, 8, 6, sk.body);
+    el(5, -20, 0, 0, "#000"); eye(9, -25, 3); el(20, -18, 1.5, 1.5, "#2a5a3a");
+    c.fillStyle = sk.ear; for (const x of [-4, 4, 12]) { c.beginPath(); c.moveTo(x - 3, -33); c.lineTo(x, -42); c.lineTo(x + 3, -33); c.closePath(); c.fill(); }
+    line(sk.limb, 3, [12, 0, 17, 5 + step * 2]);
+  } else if (sh === "knight") {
+    line("#7a8494", 6, [-7, 14, -10 + step * 5, 26]); line("#7a8494", 6, [7, 14, 10 - step * 5, 26]);
+    c.fillStyle = sk.ear; c.beginPath(); c.moveTo(-6, -36); c.quadraticCurveTo(-22, -54 + step * 3, -24, -32); c.quadraticCurveTo(-14, -42, -6, -30); c.closePath(); c.fill();
+    rb(-15, -14, 30, 34, 8, sk.body); rb(-6, -6, 12, 14, 3, sk.ear);
+    line("#8a94a4", 5, [-14, -4, -22, 4 + step * 3]); line("#8a94a4", 5, [14, -4, 22, 4 - step * 3]);
+    el(0, -22, 18, 18, sk.head); rb(-3, -28, 21, 7, 3, "#1f2430");
+    if (!locked) el(10, -25, 2, 2, "#fff");
+    c.fillStyle = sk.ear; c.fillRect(-3, -41, 6, 7);
+  } else if (sh === "wizard") {
+    c.fillStyle = sk.body; c.beginPath(); c.moveTo(-15, -8); c.lineTo(15, -8); c.lineTo(23, 26); c.lineTo(-23, 26); c.closePath(); c.fill();
+    c.fillStyle = "#ffe066"; for (const p of [[-8, 8], [6, 16], [10, 2], [-4, 20]]) { c.beginPath(); c.arc(p[0], p[1], 2, 0, 7); c.fill(); }
+    line("#8a5a30", 3, [24, -34, 24 + step * 1.5, 26]); el(24, -36, 5, 5, "#ffe066");
+    el(0, -18, 13, 13, sk.head);
+    c.fillStyle = "#f4f4f4"; c.beginPath(); c.moveTo(-11, -12); c.lineTo(11, -12); c.lineTo(2, 4); c.closePath(); c.fill();
+    eye(6, -20, 2.4);
+    c.fillStyle = sk.ear; c.beginPath(); c.moveTo(-17, -26); c.lineTo(17, -26); c.quadraticCurveTo(8, -40, 12 + step * 2, -58); c.quadraticCurveTo(-6, -42, -17, -26); c.fill();
+    el(0, -27, 23, 5, sk.ear); el(4, -40, 3, 3, "#ffe066");
+    line("#4a2a7a", 3, [-14, -2, -20, 5 + step * 3]);
+  } else if (sh === "frog") {
+    el(-14, 25, 9, 4, sk.limb); el(14, 25, 9, 4, sk.limb);
+    el(0, 6, 24, 20, sk.body); el(2, 12, 15, 12, sk.chest);
+    for (const m of [-1, 1]) { el(m * 10, -14, 10, 10, sk.body); el(m * 10 + 2, -14, 7, 7, "#fff"); }
+    eye(-6, -14, 3.2); eye(14, -14, 3.2);
+    c.strokeStyle = "#2a5a30"; c.lineWidth = 2.5; c.beginPath(); c.arc(2, 2, 15, .15, Math.PI - .15); c.stroke();
+    el(-15, 4, 4, 2.5, "rgba(255,130,150,.6)"); el(18, 4, 4, 2.5, "rgba(255,130,150,.6)");
+  } else if (sh === "star") {
+    line("#d9a520", 4, [-6, 20, -8 + step * 4, 27]); line("#d9a520", 4, [6, 20, 8 - step * 4, 27]);
+    c.save(); c.rotate(step * .12); c.fillStyle = sk.body; c.strokeStyle = sk.body; c.lineJoin = "round"; c.lineWidth = 8; c.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 12 : 26; c.lineTo(Math.cos(a) * r, 2 + Math.sin(a) * r); }
+    c.closePath(); c.fill(); c.stroke(); c.restore();
+    eye(2, 0, 3); eye(12, 0, 3); el(16, 7, 3, 2, "rgba(255,130,100,.6)");
+    c.strokeStyle = "#8a5a10"; c.lineWidth = 2; c.beginPath(); c.arc(7, 6, 3.5, .2, 2.9); c.stroke();
+  } else if (sh === "onigiri") {
+    line("#d8d8d8", 4, [-7, 20, -9 + step * 4, 27]); line("#d8d8d8", 4, [7, 20, 9 - step * 4, 27]);
+    c.fillStyle = "#fff"; c.strokeStyle = "#fff"; c.lineJoin = "round"; c.lineWidth = 16; c.beginPath();
+    c.moveTo(0, -24); c.lineTo(-18, 16); c.lineTo(18, 16); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = "#e8e8e8"; c.lineWidth = 2; c.stroke();
+    rb(-14, 8, 28, 15, 3, "#1f3a2c");
+    eye(3, -2, 3); eye(13, -2, 3); el(18, 4, 3.5, 2.2, "rgba(255,130,150,.6)"); el(-5, 4, 3.5, 2.2, "rgba(255,130,150,.6)");
+    el(-6, -12, 3, 1.5, "#e0e0e0");
+    line("#d8d8d8", 3, [-16, 0, -22, 6 + step * 3]); line("#d8d8d8", 3, [16, 0, 22, 6 - step * 3]);
+  }
+  if (st.inWater) {
+    c.strokeStyle = "rgba(180,240,255,.9)"; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(4, -24, 10, 7, 0, 0, 7); c.stroke();
+  }
+}
+
+function paintHero(c, sk, st) {
+  if (sk.shape) return paintShape(c, sk, st);
+  const rr = (x, y, w, h, r) => {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  };
+  const step = st.step, locked = st.locked;
+  if (sk.alpha) c.globalAlpha *= sk.alpha;
+  c.fillStyle = "rgba(48,83,45,.18)";
+  c.beginPath(); c.ellipse(0, 27, 22, 6, 0, 0, 7); c.fill();
+  c.strokeStyle = sk.limb; c.lineWidth = 5; c.lineCap = "round";
+  c.beginPath();
+  c.moveTo(-8, 14); c.lineTo(-12 + step * 5, 26);
+  c.moveTo(8, 14); c.lineTo(12 - step * 5, 26);
+  c.stroke();
+  // 後ろ側の飾り
+  if (sk.acc === "scarf" || sk.scarf2) {
+    c.fillStyle = sk.scarf2 || "#e8503a";
+    c.beginPath(); c.moveTo(-14, -4); c.lineTo(-30, 2 + step * 2); c.lineTo(-26, 10 + step * 2); c.lineTo(-12, 4); c.closePath(); c.fill();
+  }
+  if (sk.acc === "band") {
+    c.fillStyle = "#e03a3a";
+    c.beginPath(); c.moveTo(-16, -28); c.lineTo(-32, -22 + step * 3); c.lineTo(-30, -30 + step * 3); c.lineTo(-17, -33); c.closePath(); c.fill();
+  }
+  c.fillStyle = sk.chest; rr(-16, -18, 32, 38, 15); c.fill();
+  c.fillStyle = st.dash ? "#ffd77a" : sk.body; rr(-18, -8, 36, 24, 13); c.fill();
+  if (sk.name === "スイカ") {
+    c.strokeStyle = "#2f7a3a"; c.lineWidth = 2;
+    c.beginPath(); for (const x of [-10, 0, 10]) { c.moveTo(x, -4); c.lineTo(x * 1.1, 14); } c.stroke();
+  }
+  // 耳
+  c.fillStyle = sk.ear;
+  if (sk.ears === "leaf") {
+    c.beginPath(); c.ellipse(-7, -38, 8, 16, -.45, 0, 7); c.ellipse(7, -38, 8, 16, .45, 0, 7); c.fill();
+  } else if (sk.ears === "cat") {
+    for (const m of [-1, 1]) { c.beginPath(); c.moveTo(m * 16, -28); c.lineTo(m * 13, -47); c.lineTo(m * 3, -37); c.closePath(); c.fill(); }
+  } else if (sk.ears === "bunny") {
+    c.beginPath(); c.ellipse(-7, -46, 6, 20, -.15, 0, 7); c.ellipse(7, -46, 6, 20, .15, 0, 7); c.fill();
+    c.fillStyle = "#ffd0e4";
+    c.beginPath(); c.ellipse(-7, -46, 3, 13, -.15, 0, 7); c.ellipse(7, -46, 3, 13, .15, 0, 7); c.fill();
+  } else if (sk.ears === "bear") {
+    c.beginPath(); c.arc(-13, -36, 7, 0, 7); c.arc(13, -36, 7, 0, 7); c.fill();
+  } else if (sk.ears === "horn") {
+    for (const m of [-1, 1]) { c.beginPath(); c.moveTo(m * 11, -35); c.lineTo(m * 8, -52); c.lineTo(m * 3, -37); c.closePath(); c.fill(); }
+  }
+  c.fillStyle = sk.head;
+  c.beginPath(); c.ellipse(0, -22, 18, 17, 0, 0, 7); c.fill();
+  if (sk.acc === "patch") {
+    c.fillStyle = "#222"; c.beginPath(); c.ellipse(6, -24, 6, 7, .3, 0, 7); c.ellipse(-8, -24, 6, 7, -.3, 0, 7); c.fill();
+  }
+  if (sk.acc === "whisker") {
+    c.strokeStyle = "#8a5a30"; c.lineWidth = 1.5; c.beginPath();
+    c.moveTo(10, -18); c.lineTo(22, -21); c.moveTo(10, -15); c.lineTo(22, -14); c.moveTo(-10, -18); c.lineTo(-22, -21); c.moveTo(-10, -15); c.lineTo(-22, -14); c.stroke();
+  }
+  // 目
+  if (locked) { c.fillStyle = "#31513a"; c.font = "900 12px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif"; c.fillText("×", 1, -20); }
+  else {
+    c.fillStyle = sk.acc === "patch" ? "#fff" : "#31513a";
+    c.beginPath(); c.arc(6, -24, 2.6, 0, 7); c.fill();
+  }
+  // 前側の飾り
+  if (sk.acc === "band") {
+    c.fillStyle = "#e03a3a"; c.fillRect(-18, -32, 36, 7);
+    c.fillStyle = "#c0c0c8"; c.fillRect(-5, -32, 10, 7);
+  } else if (sk.acc === "crown") {
+    c.fillStyle = "#ffd23a"; c.strokeStyle = "#b8860b"; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(-11, -36); c.lineTo(-13, -50); c.lineTo(-6, -43); c.lineTo(0, -52); c.lineTo(6, -43); c.lineTo(13, -50); c.lineTo(11, -36); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = "#e03a5a"; c.beginPath(); c.arc(0, -41, 2.5, 0, 7); c.fill();
+  } else if (sk.acc === "antenna") {
+    c.strokeStyle = "#6a7888"; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -38); c.lineTo(0, -52); c.stroke();
+    c.fillStyle = "#ff4a4a"; c.beginPath(); c.arc(0, -54, 4, 0, 7); c.fill();
+    c.strokeStyle = "#4a5868"; c.lineWidth = 2; c.strokeRect(-1, -32, 16, 14);
+  } else if (sk.acc === "flower") {
+    c.fillStyle = "#fff"; for (let k = 0; k < 5; k++) { const a = k * 1.2566; c.beginPath(); c.arc(11 + Math.cos(a) * 5, -40 + Math.sin(a) * 5, 3.6, 0, 7); c.fill(); }
+    c.fillStyle = "#ffd23a"; c.beginPath(); c.arc(11, -40, 3, 0, 7); c.fill();
+  } else if (sk.acc === "cap") {
+    c.fillStyle = "#e8503a"; c.beginPath(); c.ellipse(0, -30, 17, 11, 0, Math.PI, 0); c.fill();
+    c.fillRect(2, -31, 24, 5);
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -40, 3, 0, 7); c.fill();
+  } else if (sk.acc === "mask") {
+    c.fillStyle = "#e03a3a"; c.beginPath(); c.moveTo(-17, -29); c.lineTo(17, -29); c.lineTo(17, -21); c.lineTo(8, -17); c.lineTo(0, -21); c.lineTo(-8, -17); c.lineTo(-17, -21); c.closePath(); c.fill();
+    if (!locked) { c.fillStyle = "#fff"; c.beginPath(); c.arc(6, -24, 2.6, 0, 7); c.fill(); }
+  } else if (sk.acc === "hat") {
+    c.fillStyle = "#3a2a1a"; c.fillRect(-12, -52, 24, 16);
+    c.fillStyle = "#e0b040"; c.fillRect(-12, -42, 24, 4);
+    c.fillStyle = "#3a2a1a"; c.beginPath(); c.ellipse(0, -35, 22, 5, 0, 0, 7); c.fill();
+  } else if (sk.acc === "scarf") {
+    c.fillStyle = "#e8503a"; rr(-17, -6, 34, 8, 4); c.fill();
+  }
+  if (sk.scarf2) { c.fillStyle = sk.scarf2; rr(-17, -6, 34, 8, 4); c.fill(); }
+  // 腕
+  c.strokeStyle = sk.limb; c.lineWidth = 4;
+  c.beginPath();
+  c.moveTo(-14, -2); c.lineTo(-22, 5 + step * 3);
+  c.moveTo(14, -2); c.lineTo(22, 5 - step * 3);
+  c.stroke();
+  if (st.inWater) {
+    c.strokeStyle = "rgba(180,240,255,.9)"; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(4, -24, 10, 7, 0, 0, 7); c.stroke();
+  }
+  return rr;
 }
 
 function drawPlayer() {
@@ -10466,58 +11550,7 @@ function drawPlayer() {
     ctx.shadowColor = "rgba(255,220,140,.9)";
     ctx.shadowBlur = 16;
   }
-  ctx.fillStyle = "rgba(48,83,45,.18)";
-  ctx.beginPath();
-  ctx.ellipse(0, 27, 22, 6, 0, 0, 7);
-  ctx.fill();
-  ctx.strokeStyle = "#477343";
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(-8, 14);
-  ctx.lineTo(-12 + step*5, 26);
-  ctx.moveTo(8, 14);
-  ctx.lineTo(12 - step*5, 26);
-  ctx.stroke();
-  ctx.fillStyle = "#fff2c7";
-  roundRect(-16, -18, 32, 38, 15);
-  ctx.fill();
-  ctx.fillStyle = player.dashTimer > 0 ? "#ffd77a" : "#83cf68";
-  roundRect(-18, -8, 36, 24, 13);
-  ctx.fill();
-  ctx.fillStyle = "#fff8dd";
-  ctx.beginPath();
-  ctx.ellipse(0, -22, 18, 17, 0, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = "#6fbd58";
-  ctx.beginPath();
-  ctx.ellipse(-7, -38, 8, 16, -.45, 0, 7);
-  ctx.ellipse(7, -38, 8, 16, .45, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = "#31513a";
-  if (locked) {
-    ctx.font = "900 12px sans-serif";
-    ctx.fillText("×", 1, -20);
-  } else {
-    ctx.beginPath();
-    ctx.arc(6, -24, 2.6, 0, 7);
-    ctx.fill();
-  }
-  ctx.strokeStyle = "#477343";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-14, -2);
-  ctx.lineTo(-22, 5 + step*3);
-  ctx.moveTo(14, -2);
-  ctx.lineTo(22, 5 - step*3);
-  ctx.stroke();
-  if (player.inWater) {
-    ctx.strokeStyle = "rgba(180,240,255,.9)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(4, -24, 10, 7, 0, 0, 7);
-    ctx.stroke();
-  }
+  paintHero(ctx, SKINS[skinIdx], { step, locked, dash: player.dashTimer > 0, inWater: player.inWater });
   if (S.highContrast) {
     ctx.strokeStyle = "rgba(20,25,30,.8)";
     ctx.lineWidth = 2;
@@ -10529,7 +11562,7 @@ function drawPlayer() {
   if (locked) {
     ctx.save();
     ctx.fillStyle = "rgba(255,220,150,.95)";
-    ctx.font = "900 13px sans-serif";
+    ctx.font = "900 13px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
     ctx.fillText("動けない！", player.x-12, player.y-12);
     ctx.restore();
   }
@@ -10578,7 +11611,7 @@ function drawCoinArrows() {
     else if (s.x > camera.x + W) rightCount++;
   }
   ctx.save();
-  ctx.font = "900 14px sans-serif";
+  ctx.font = "900 14px \"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", \"Yu Gothic\", sans-serif";
   if (leftCount > 0) {
     ctx.fillStyle = "rgba(255,215,94,.85)";
     ctx.beginPath();
@@ -10789,6 +11822,7 @@ function render() {
     drawMinis();
     drawGroundWaves();
     drawBoss();
+    drawFunStuff();
     drawGoal();
     drawTrailLine();
     drawLandingMarker();
@@ -11186,6 +12220,9 @@ $("openAchieveBtn").addEventListener("click", () => {
 });
 $("closeAchieveBtn").addEventListener("click", () => closeOverlay(ui.achieve));
 
+$("openChangelogBtn").addEventListener("click", () => openOverlay(ui.changelog, "menu"));
+$("closeChangelogBtn").addEventListener("click", () => closeOverlay(ui.changelog));
+
 $("openStatsBtn").addEventListener("click", () => {
   renderStatsPanel();
   openOverlay(ui.stats, "menu");
@@ -11320,6 +12357,7 @@ $("clearAllGhostBtn").addEventListener("click", () => {
    JS SECTION 31: ゲーム側イベント
 ============================================================ */
 window.addEventListener("keydown", e => {
+  { const tg=e.target; if (tg && (tg.tagName==="TEXTAREA" || (tg.tagName==="INPUT" && tg.type==="text"))) return; if (edRoot && edRoot.style.display==="flex") return; }
   /* キーコンフィグ待機中 */
   if (listeningAction) {
     e.preventDefault();
@@ -11412,7 +12450,7 @@ document.querySelectorAll("#stageBox .choice").forEach(btn => {
   });
 });
 
-$("startBtn").addEventListener("click", () => startGame(selStage));
+$("startBtn").addEventListener("click", () => { mode = "normal"; startGame(selStage); });
 $("resumeBtn").addEventListener("click", togglePause);
 $("retryBtn").addEventListener("click", () => startGame(selStage));
 $("toMenuBtn").addEventListener("click", goMenu);
@@ -11423,7 +12461,13 @@ $("overRetryBtn").addEventListener("click", () => startGame(selStage));
 $("overMenuBtn").addEventListener("click", goMenu);
 
 ui.next.addEventListener("click", () => {
-  startGame(selStage >= STAGES.length - 1 ? 0 : selStage + 1);
+  if (mode === "rush") {
+    if (rushIdx >= RUSH.length - 1) { goMenu(); return; }
+    rushIdx++;
+    startGame(RUSH[rushIdx]);
+    return;
+  }
+  { const oi = ORDER.indexOf(selStage); startGame(oi < 0 || oi >= ORDER.length - 1 ? 0 : ORDER[oi + 1]); }
 });
 
 $("fullBtn").addEventListener("click", async () => {
@@ -11467,6 +12511,50 @@ setInterval(() => {
 /* ============================================================
    JS SECTION 32: 初期化
 ============================================================ */
+(function setupModes() {
+  $("rushBtn").addEventListener("click", () => {
+    let sv = null; try { sv = JSON.parse(localStorage.getItem("ghg_rush") || "null"); } catch (e) {}
+    const ov = document.createElement("div");
+    ov.style.cssText = "position:absolute;inset:0;z-index:70;background:rgba(255,248,214,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;color:#2f4d38;overflow:auto;padding:12px";
+    const go = (i, h) => { ov.remove(); ui.menu.style.display = "none"; mode = "rush"; rushIdx = i; rushHearts = h; startGame(RUSH[i]); };
+    const mkb = (t, f, c) => { const b = document.createElement("button"); b.className = c || "btn-sub"; b.textContent = t; b.style.cssText = "padding:8px 16px;font-size:14px;min-width:260px"; b.addEventListener("click", f); ov.appendChild(b); };
+    const h = document.createElement("div"); h.textContent = "👑 ボスラッシュ：どこから挑む？"; h.style.fontSize = "18px"; ov.appendChild(h);
+    if (sv && sv.idx > 0 && sv.idx < RUSH.length) mkb("▶ つづきから：" + (sv.idx + 1) + "番目 " + STAGES[RUSH[sv.idx]].name + "（ハート" + sv.hearts + "）", () => go(sv.idx, sv.hearts), "btn-main");
+    RUSH.forEach((st, i) => mkb((i + 1) + ". " + STAGES[st].name + (i ? "から" : "（最初から）"), () => go(i, 3), i ? "btn-sub" : "btn-main"));
+    mkb("← やめる", () => ov.remove());
+    document.getElementById("frame").appendChild(ov);
+  });
+  $("taBtn").addEventListener("click", () => { mode = "ta"; startGame(selStage); });
+  $("skinBtn").addEventListener("click", () => {
+    const ov = document.createElement("div");
+    ov.style.cssText = "position:absolute;inset:0;z-index:70;background:rgba(255,248,214,.98);display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;color:#2f4d38;overflow:auto;padding:14px";
+    const h = document.createElement("div"); h.textContent = "🎨 見た目をえらぶ"; h.style.fontSize = "20px"; ov.appendChild(h);
+    const grid = document.createElement("div");
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;width:min(720px,100%)";
+    const cells = [];
+    const paintCell = (cv, k) => {
+      const c = cv.getContext("2d"); c.clearRect(0, 0, cv.width, cv.height);
+      c.save(); c.translate(cv.width / 2, cv.height * .7); c.scale(1.15, 1.15);
+      paintHero(c, SKINS[k], { step:0, locked:false, dash:false, inWater:false }); c.restore();
+    };
+    SKINS.forEach((sk, k) => {
+      const b = document.createElement("button");
+      b.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;border:3px solid #cfe3b8;background:#fff;font:inherit;font-size:12px;color:#2f4d38;cursor:pointer";
+      const cv = document.createElement("canvas"); cv.width = 90; cv.height = 110; paintCell(cv, k);
+      b.appendChild(cv); b.appendChild(document.createTextNode(sk.name));
+      const mark = () => { b.style.borderColor = k === skinIdx ? "#f08a3c" : "#cfe3b8"; b.style.background = k === skinIdx ? "#fff3d8" : "#fff"; };
+      cells.push(mark); mark();
+      b.addEventListener("click", () => { setSkin(k); cells.forEach(f => f()); });
+      grid.appendChild(b);
+    });
+    ov.appendChild(grid);
+    const ok = document.createElement("button"); ok.className = "btn-main"; ok.textContent = "けってい"; ok.style.cssText = "padding:8px 28px;font-size:15px";
+    ok.addEventListener("click", () => ov.remove()); ov.appendChild(ok);
+    document.getElementById("frame").appendChild(ov);
+  });
+})();
+
+
 loadSettings();
 loadKeys();
 loadAll();
